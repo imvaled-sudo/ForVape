@@ -2,7 +2,7 @@ const CONFIG = {
   // Укажи URL своего Cloudflare Worker (рекомендуется для скрытия токена бота)
   // или задай TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
   TELEGRAM_WORKER_URL: '',
-  TELEGRAM_BOT_TOKEN: '',
+  TELEGRAM_BOT_TOKEN: '9046861603:AAHgLomii7vjIWr7Cq9pACsbTyyoCUcnAS8',
   TELEGRAM_CHAT_ID: '',
   PICKUP_LABEL: 'Самовывоз — ForVape Центр (ул. Ленина, 14)',
   COURIER_PRICE: 300,
