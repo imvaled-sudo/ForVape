@@ -11,6 +11,7 @@
   --green: #22c55e;
   --red: #ef4444;
   --drawer-width: 440px;
+  --ticker-height: 40px;
 }
 
 * {
@@ -24,6 +25,10 @@ html, body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.45;
+}
+
+body {
+  padding-bottom: calc(var(--ticker-height) + 16px);
 }
 
 /* Баннер 18+ */
@@ -79,7 +84,7 @@ html, body {
   gap: 10px;
   color: var(--text);
   text-decoration: none;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -96,24 +101,36 @@ html, body {
   font-size: 18px;
 }
 
-.search-box {
-  flex: 1;
-  max-width: 430px;
-}
-
-.search-box input {
-  width: 100%;
+/* Вкладки Главная / Ассортимент */
+.nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 14px;
-  outline: none;
+  border-radius: 999px;
+  padding: 4px;
 }
 
-.search-box input:focus {
-  border-color: var(--accent);
+.nav-tab {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-tab:hover {
+  color: var(--text);
+}
+
+.nav-tab.active {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .header-actions {
@@ -184,24 +201,31 @@ html, body {
   font-weight: 700;
 }
 
-/* Основной контейнер */
+/* Переключение страниц */
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: block;
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 18px 60px;
+  padding: 24px 18px 40px;
 }
 
-/* Герой / витринный блок */
-.hero-banner {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(20, 25, 38, 0.95) 55%, rgba(27, 34, 52, 0.95));
+/* Главная страница */
+.hero-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(20, 25, 38, 0.96) 55%, rgba(27, 34, 52, 0.96));
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 22px 24px;
-  display: flex;
+  border-radius: 22px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 22px;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
 }
 
 .hero-tag {
@@ -211,56 +235,192 @@ html, body {
   color: #fbbf24;
   font-size: 12px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.hero-content h1 {
-  margin: 0 0 6px;
-  font-size: 28px;
+.hero-main h1 {
+  margin: 0 0 10px;
+  font-size: 32px;
+  line-height: 1.15;
 }
 
-.hero-content p {
-  margin: 0;
+.hero-main p {
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 14px;
-  max-width: 680px;
 }
 
-.hero-stats {
+.hero-buttons {
   display: flex;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.stat-box {
+.hero-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.highlight-tile {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 16px;
-  min-width: 120px;
-  text-align: center;
+  padding: 12px 15px;
 }
 
-.stat-box strong {
+.highlight-tile strong {
   display: block;
-  font-size: 20px;
+  font-size: 15px;
   color: var(--accent);
+  margin-bottom: 2px;
 }
 
-.stat-box span {
+.highlight-tile span {
   font-size: 12px;
   color: var(--muted);
 }
 
-/* Панель фильтров и сортировки */
+.section-block {
+  margin-top: 28px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.section-head span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.feature-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.feature-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.picker-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.picker-box h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.picker-box p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.vibe-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vibe-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vibe-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Вкладка Ассортимент */
+.catalog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.catalog-top h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.muted-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.catalog-search {
+  flex: 1;
+  min-width: 260px;
+  max-width: 420px;
+}
+
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  margin: 20px 0;
+  margin: 18px 0 20px;
 }
 
 .categories {
@@ -455,32 +615,73 @@ html, body {
 .link-btn {
   background: none;
   border: none;
-  color: var(--muted);
+  color: var(--accent);
   cursor: pointer;
   font-size: 13px;
-  text-decoration: underline;
+  font-weight: 700;
 }
 
-.link-btn:hover {
+/* Нижний скролл-бар (бегущая строка) */
+.bottom-ticker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ticker-height);
+  background: #121724;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  z-index: 180;
+  overflow: hidden;
+}
+
+.ticker-badge {
+  height: 100%;
+  padding: 0 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  padding-left: 24px;
+  animation: tickerScroll 28s linear infinite;
+  font-size: 13px;
   color: var(--text);
 }
 
-/* Футер */
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding: 18px;
-  color: var(--muted);
-  font-size: 13px;
+.bottom-ticker:hover .ticker-track {
+  animation-play-state: paused;
 }
 
-.footer-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+.ticker-item strong {
+  color: #fbbf24;
+}
+
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 /* Оверлей и выдвижная корзина */
@@ -547,13 +748,12 @@ html, body {
   font-size: 15px;
 }
 
-/* Прокручиваемое тело корзины с отступами по бокам и запасом снизу */
 .drawer-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 16px 20px 98px;
+  padding: 16px 20px 104px;
 }
 
 .cart-item {
@@ -712,7 +912,6 @@ textarea:focus {
   color: var(--red);
 }
 
-/* Карточки выбора получения и оплаты */
 .radio-cards {
   display: flex;
   flex-direction: column;
@@ -760,7 +959,6 @@ textarea:focus {
   text-align: center;
 }
 
-/* Блок итогов */
 .summary-block {
   margin-top: 18px;
   background: var(--surface-2);
@@ -792,10 +990,10 @@ textarea:focus {
   color: var(--green);
 }
 
-/* Парящая закруглённая кнопка отправки заказа */
+/* Парящая закруглённая кнопка отправки */
 #submitOrderBtn {
   position: fixed;
-  bottom: 18px;
+  bottom: calc(var(--ticker-height) + 14px);
   left: 18px;
   right: 18px;
   width: auto;
@@ -850,7 +1048,18 @@ textarea:focus {
   white-space: pre-line;
 }
 
-/* Мобильная адаптация */
+/* Адаптация под мобильные экраны */
+@media (max-width: 820px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .hero-main h1 {
+    font-size: 25px;
+  }
+}
+
 @media (max-width: 680px) {
   .header-inner {
     flex-wrap: wrap;
@@ -862,6 +1071,17 @@ textarea:focus {
     font-size: 18px;
   }
 
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .nav-tab {
+    flex: 1;
+    text-align: center;
+  }
+
   .gateway-pill {
     padding: 7px 10px;
     font-size: 11px;
@@ -870,27 +1090,5 @@ textarea:focus {
   .cart-btn {
     padding: 8px 12px;
     font-size: 13px;
-  }
-
-  .search-box {
-    order: 3;
-    flex-basis: 100%;
-    max-width: 100%;
-  }
-
-  .hero-banner {
-    padding: 18px;
-  }
-
-  .hero-content h1 {
-    font-size: 23px;
-  }
-
-  .hero-stats {
-    width: 100%;
-  }
-
-  .stat-box {
-    flex: 1;
   }
 }
