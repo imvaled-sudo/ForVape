@@ -1,349 +1,171 @@
-/* ============================================================================
- * 1. КОНФИГУРАЦИЯ ПЛАТЁЖНЫХ ШЛЮЗОВ И TELEGRAM-БОТА (ВСТАВЛЯТЬ КЛЮЧИ СЮДА)
- * ========================================================================== */
-const DEFAULT_KEYS = {
-  // Выбор платёжки: 'DEMO' | 'YOOKASSA' | 'CLOUDPAYMENTS' | 'ROBOKASSA'
-  ACTIVE_GATEWAY: 'DEMO',
-
-  // URL вашего серверного обработчика (Cloudflare Worker / Node.js / PHP)
-  // Нужен для ЮKassa и Robokassa, чтобы не светить секретные ключи в браузере
-  BACKEND_PAYMENT_ENDPOINT: 'https://your-worker.workers.dev/create-payment',
-
-  // Публичные идентификаторы платёжных систем
-  YOOKASSA_SHOP_ID: '',          // Например: '123456'
-  CLOUDPAYMENTS_PUBLIC_ID: '',   // Например: 'pk_1234567890abcdef'
-  ROBOKASSA_MERCHANT_LOGIN: '',  // Например: 'forvape_shop'
-
-  // Настройки Telegram-бота для получения оплаченных заказов
-  TELEGRAM_BOT_TOKEN: '',        // Токен от @BotFather: '1234567890:AAH...'
-  TELEGRAM_CHAT_ID: ''           // ID вашего чата или группы: '-1001234567890'
+const CONFIG = {
+  // Можно указать прямой URL Cloudflare Worker (рекомендуется, чтобы скрыть токен бота)
+  // или задать TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
+  TELEGRAM_WORKER_URL: '',
+  TELEGRAM_BOT_TOKEN: '',
+  TELEGRAM_CHAT_ID: '',
+  COURIER_PRICE: 300,
+  PROMO_CODES: {
+    FORVAPE10: { type: 'percent', value: 10, label: 'Скидка 10%' },
+    SALE200: { type: 'fixed', value: 200, label: 'Скидка 200 ₽' }
+  }
 };
 
-// Загружаем сохранённые через интерфейс настройки поверх дефолтных
-let CONFIG = {
-  ...DEFAULT_KEYS,
-  ...JSON.parse(localStorage.getItem('forvape_config') || '{}')
-};
-
-/* ============================================================================
- * 2. КАТАЛОГ ТОВАРОВ
- * ========================================================================== */
 const PRODUCTS = [
-  { id: 1, category: 'pods', brand: 'Voopoo', name: 'Voopoo Vmate Pro', desc: 'Компактный POD, 900 мАч, экран, регулировка затяжки', price: 2190, oldPrice: 2590, badge: 'ХИТ', badgeType: 'hit', emoji: '🔋' },
-  { id: 2, category: 'pods', brand: 'Vaporesso', name: 'Vaporesso XROS 4', desc: 'Алюминиевый корпус, картриджи Corex 2.0, быстрая зарядка', price: 2490, oldPrice: null, badge: 'НОВИНКА', badgeType: 'new', emoji: '⚡' },
-  { id: 3, category: 'pods', brand: 'Smoant', name: 'Smoant Pasito 2', desc: 'Мощность до 80 Вт, аккумулятор 2500 мАч, RBA-база', price: 3190, oldPrice: 3690, badge: '-14%', badgeType: 'sale', emoji: '🎛️' },
-  { id: 4, category: 'liquids', brand: 'Brusko', name: 'Brusko Salt Ягодный микс 30мл', desc: 'Насыщенный вкус лесных ягод с лёгким холодком, 20 мг', price: 450, oldPrice: 550, badge: 'АКЦИЯ', badgeType: 'sale', emoji: '🫐' },
-  { id: 5, category: 'liquids', brand: 'Husky', name: 'Husky Double Ice Манго 30мл', desc: 'Двойной лёд и спелое тропическое манго', price: 520, oldPrice: null, badge: 'ХИТ', badgeType: 'hit', emoji: '🥭' },
-  { id: 6, category: 'liquids', brand: 'Aroma Loot', name: 'Aroma Loot Клубника-Киви 30мл', desc: 'Сбалансированный кисло-сладкий микс на каждый день', price: 490, oldPrice: null, badge: null, badgeType: null, emoji: '🍓' },
-  { id: 7, category: 'disposables', brand: 'Lost Mary', name: 'Lost Mary BM6000 Виноград', desc: 'До 6000 затяжек, индикатор жидкости и заряда Type-C', price: 1190, oldPrice: 1390, badge: 'АКЦИЯ', badgeType: 'sale', emoji: '🍇' },
-  { id: 8, category: 'disposables', brand: 'Elf Bar', name: 'Elf Bar Pi9000 Арбузный лёд', desc: '9000 затяжек, мягкий мундштук, сетчатый испаритель', price: 1350, oldPrice: null, badge: 'НОВИНКА', badgeType: 'new', emoji: '🍉' },
-  { id: 9, category: 'coils', brand: 'Vaporesso', name: 'Картридж XROS Series 0.6 Ом', desc: 'Верхняя заправка, объём 2 мл, защита от протечек SSS', price: 350, oldPrice: null, badge: null, badgeType: null, emoji: '🧩' },
-  { id: 10, category: 'coils', brand: 'Voopoo', name: 'Картридж Vmate V2 0.7 Ом', desc: 'Объём 3 мл, улучшенная передача вкуса', price: 370, oldPrice: 420, badge: 'АКЦИЯ', badgeType: 'sale', emoji: '🔧' }
+  { id: 1, name: 'Elf Bar Pi9000 Арбузный лёд', category: 'Одноразки', price: 1350, desc: 'До 9000 затяжек, освежающий арбуз с холодком.' },
+  { id: 2, name: 'Lost Mary BM6000 Виноград', category: 'Одноразки', price: 1190, desc: 'Компактный формат, насыщенный вкус тёмного винограда.' },
+  { id: 3, name: 'XROS 4 Mini POD-система', category: 'POD-системы', price: 2290, desc: 'Лёгкий корпус, регулировка обдува и быстрая зарядка.' },
+  { id: 4, name: 'Chaser Lux Мята Лимон', category: 'Жидкости', price: 590, desc: 'Яркий цитрус с прохладной мятой, 30 мл.' },
+  { id: 5, name: 'Husky Double Ice Ягоды', category: 'Жидкости', price: 620, desc: 'Лесные ягоды с морозным послевкусием, 30 мл.' },
+  { id: 6, name: 'Картридж XROS 0.6 Ом', category: 'Расходники', price: 350, desc: 'Сменный картридж с сеткой для чистой вкусопередачи.' }
 ];
 
-const PROMOCODES = {
-  FORVAPE10: { type: 'percent', value: 10, label: 'Скидка 10% по промокоду FORVAPE10' },
-  VAPE200: { type: 'fixed', value: 200, label: 'Скидка 200 ₽ по промокоду VAPE200' }
-};
+const CATEGORIES = ['Все', 'Одноразки', 'POD-системы', 'Жидкости', 'Расходники'];
 
-/* ============================================================================
- * 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
- * ========================================================================== */
-let state = {
-  category: 'all',
+const state = {
+  category: 'Все',
   search: '',
-  saleOnly: false,
-  sort: 'popular',
-  cart: JSON.parse(localStorage.getItem('forvape_cart') || '[]'),
+  cart: [],
   promo: null
 };
 
-/* ============================================================================
- * 4. ПЛАТЁЖНЫЙ МОДУЛЬ И ОТПРАВКА В TELEGRAM
- * ========================================================================== */
-const PaymentGateway = {
-  async startPayment(order) {
-    // Сохраняем черновик заказа перед уходом на страницу оплаты
-    localStorage.setItem('forvape_pending_order', JSON.stringify(order));
-
-    if (order.paymentType === 'cash') {
-      await this.completeOrder(order, 'Оплата при получении');
-      return;
-    }
-
-    const gw = CONFIG.ACTIVE_GATEWAY;
-
-    if (gw === 'DEMO') {
-      this.openDemoPaymentModal(order);
-      return;
-    }
-
-    if (gw === 'CLOUDPAYMENTS') {
-      this.payWithCloudPayments(order);
-      return;
-    }
-
-    if (gw === 'YOOKASSA' || gw === 'ROBOKASSA') {
-      await this.payViaBackendRedirect(order, gw);
-    }
-  },
-
-  // 1) Встроенный виджет CloudPayments
-  payWithCloudPayments(order) {
-    if (!CONFIG.CLOUDPAYMENTS_PUBLIC_ID || typeof cp === 'undefined') {
-      alert('Укажите CloudPayments Public ID в настройках шлюза.');
-      return;
-    }
-    const widget = new cp.CloudPayments();
-    widget.pay('charge', {
-      publicId: CONFIG.CLOUDPAYMENTS_PUBLIC_ID,
-      description: `Заказ ${order.id} в магазине ForVape`,
-      amount: order.total,
-      currency: 'RUB',
-      invoiceId: order.id,
-      accountId: order.phone,
-      skin: 'modern'
-    }, {
-      onSuccess: async () => {
-        await this.completeOrder(order, 'Оплачено онлайн (CloudPayments)');
-      },
-      onFail: (reason) => {
-        alert('Оплата не прошла: ' + (reason || 'отмена пользователем'));
-      }
-    });
-  },
-
-  // 2) Редирект на ЮKassa или Robokassa через серверный обработчик
-  async payViaBackendRedirect(order, gatewayName) {
-    if (!CONFIG.BACKEND_PAYMENT_ENDPOINT || CONFIG.BACKEND_PAYMENT_ENDPOINT.includes('your-worker')) {
-      alert(`Укажите рабочий URL серверного обработчика для ${gatewayName} в настройках шлюза.`);
-      return;
-    }
-
-    const returnUrl = `${window.location.origin}${window.location.pathname}?payment_status=success&order_id=${order.id}`;
-
-    try {
-      const res = await fetch(CONFIG.BACKEND_PAYMENT_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gateway: gatewayName,
-          orderId: order.id,
-          amount: order.total,
-          description: `Заказ ${order.id} — ForVape`,
-          returnUrl,
-          shopId: CONFIG.YOOKASSA_SHOP_ID,
-          merchantLogin: CONFIG.ROBOKASSA_MERCHANT_LOGIN
-        })
-      });
-
-      const data = await res.json();
-      if (data.confirmation_url) {
-        window.location.href = data.confirmation_url;
-      } else {
-        throw new Error(data.error || 'Сервер не вернул ссылку на оплату');
-      }
-    } catch (err) {
-      alert('Ошибка создания платежа: ' + err.message);
-    }
-  },
-
-  // 3) Демо-окно оплаты (для тестирования без реальных списаний)
-  openDemoPaymentModal(order) {
-    const body = document.getElementById('statusModalBody');
-    body.innerHTML = `
-      <div class="age-badge" style="background:rgba(245,158,11,.15);color:#f59e0b;border-color:#f59e0b;">DEMO ШЛЮЗ</div>
-      <h3>Оплата заказа ${order.id}</h3>
-      <p style="color:var(--muted);margin:10px 0 20px;">
-        Сумма к списанию: <strong style="color:#fff;font-size:18px;">${order.total} ₽</strong><br>
-        После подтверждения заявка уйдёт в Telegram-бот.
-      </p>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button class="btn btn-primary" id="confirmDemoPayBtn">Имитировать успешную оплату</button>
-        <button class="btn btn-ghost" onclick="closeStatusModal()">Отмена</button>
-      </div>
-    `;
-    document.getElementById('statusModal').classList.add('open');
-    document.getElementById('confirmDemoPayBtn').onclick = async () => {
-      await this.completeOrder(order, 'Оплачено онлайн (DEMO)');
-    };
-  },
-
-  // Финализация заказа и отправка в Telegram
-  async completeOrder(order, paymentStatusText) {
-    order.paymentStatus = paymentStatusText;
-    const tgSent = await sendOrderToTelegram(order);
-
-    // Очищаем корзину
-    state.cart = [];
-    state.promo = null;
-    saveCart();
-    renderCart();
-    closeCart();
-    localStorage.removeItem('forvape_pending_order');
-
-    const body = document.getElementById('statusModalBody');
-    body.innerHTML = `
-      <div style="font-size:44px;margin-bottom:10px;">✅</div>
-      <h3>Заказ ${order.id} оформлен!</h3>
-      <p style="color:var(--muted);margin:10px 0 18px;">
-        Статус: <strong>${paymentStatusText}</strong><br>
-        ${tgSent
-          ? 'Уведомление успешно отправлено менеджеру в Telegram.'
-          : 'Заказ сохранён (токен Telegram-бота не указан в настройках).'}
-      </p>
-      <button class="btn btn-primary" onclick="closeStatusModal()">Вернуться в каталог</button>
-    `;
-    document.getElementById('statusModal').classList.add('open');
-  },
-
-  // Проверка возврата со страницы платёжного шлюза по URL-параметрам
-  async checkRedirectReturn() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('payment_status') === 'success') {
-      const savedOrder = JSON.parse(localStorage.getItem('forvape_pending_order') || 'null');
-      if (savedOrder) {
-        await this.completeOrder(savedOrder, `Оплачено онлайн (${CONFIG.ACTIVE_GATEWAY})`);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    }
-  }
-};
-
-async function sendOrderToTelegram(order) {
-  if (!CONFIG.TELEGRAM_BOT_TOKEN || !CONFIG.TELEGRAM_CHAT_ID) {
-    console.warn('Telegram не настроен. Заказ:', order);
-    return false;
-  }
-
-  const itemsLines = order.items
-    .map((item, i) => `${i + 1}. ${item.name} × ${item.qty} шт. — ${item.price * item.qty} ₽`)
-    .join('\n');
-
-  const text = [
-    `🔥 <b>НОВЫЙ ЗАКАЗ ${order.id} — ForVape</b>`,
-    `💳 <b>Статус:</b> ${order.paymentStatus}`,
-    ``,
-    `👤 <b>Клиент:</b> ${order.name}`,
-    `📞 <b>Телефон:</b> ${order.phone}`,
-    order.tg ? `✈️ <b>Telegram:</b> ${order.tg}` : null,
-    `🚚 <b>Получение:</b> ${order.deliveryLabel}`,
-    order.address ? `📍 <b>Адрес:</b> ${order.address}` : null,
-    order.comment ? `💬 <b>Комментарий:</b> ${order.comment}` : null,
-    ``,
-    `🛒 <b>Состав заказа:</b>`,
-    itemsLines,
-    ``,
-    order.discount > 0 ? `🏷 <b>Скидка:</b> −${order.discount} ₽` : null,
-    `💰 <b>ИТОГО: ${order.total} ₽</b>`
-  ].filter(Boolean).join('\n');
-
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: CONFIG.TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: 'HTML'
-      })
-    });
-    const data = await res.json();
-    return Boolean(data.ok);
-  } catch (err) {
-    console.error('Ошибка отправки в Telegram:', err);
-    return false;
-  }
+function isTelegramConfigured() {
+  return Boolean(
+    CONFIG.TELEGRAM_WORKER_URL ||
+    (CONFIG.TELEGRAM_BOT_TOKEN && CONFIG.TELEGRAM_CHAT_ID)
+  );
 }
 
-/* ============================================================================
- * 5. РЕНДЕР КАТАЛОГА И КОРЗИНЫ
- * ========================================================================== */
+function updateTgBadge() {
+  const label = document.getElementById('tgStatusLabel');
+  const dot = document.getElementById('tgDot');
+  const ready = isTelegramConfigured();
+
+  label.textContent = ready ? 'TG: подключен' : 'TG: тест';
+  dot.classList.toggle('live', ready);
+}
+
+function syncSubmitBtnVisibility() {
+  const btn = document.getElementById('submitOrderBtn');
+  if (!btn) return;
+  const drawerOpen = document.getElementById('cartDrawer').classList.contains('open');
+  const hasItems = state.cart.length > 0;
+  btn.style.display = drawerOpen && hasItems ? 'inline-flex' : 'none';
+}
+
+function openCart() {
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  syncDeliveryFields();
+  syncPaymentFields();
+  syncSubmitBtnVisibility();
+}
+
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  syncSubmitBtnVisibility();
+}
+
+function openStatusModal(title, text) {
+  document.getElementById('statusModalTitle').textContent = title;
+  document.getElementById('statusModalText').textContent = text;
+  document.getElementById('statusModal').classList.add('open');
+}
+
+function closeStatusModal() {
+  document.getElementById('statusModal').classList.remove('open');
+}
+
+function renderCategories() {
+  const list = document.getElementById('categoryList');
+  list.innerHTML = CATEGORIES.map(cat => `
+    <button
+      type="button"
+      class="cat-btn ${state.category === cat ? 'active' : ''}"
+      onclick="selectCategory('${cat}')"
+    >${cat}</button>
+  `).join('');
+}
+
+function selectCategory(cat) {
+  state.category = cat;
+  renderCategories();
+  renderProducts();
+}
+
 function renderProducts() {
   const grid = document.getElementById('productsGrid');
-  const empty = document.getElementById('emptyState');
+  const q = state.search.trim().toLowerCase();
 
-  let list = PRODUCTS.filter(p => {
-    const matchCat = state.category === 'all' || p.category === state.category;
-    const matchSale = !state.saleOnly || Boolean(p.oldPrice);
-    const q = state.search.trim().toLowerCase();
-    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
-    return matchCat && matchSale && matchSearch;
+  const filtered = PRODUCTS.filter(p => {
+    const matchCat = state.category === 'Все' || p.category === state.category;
+    const matchSearch =
+      !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
+    return matchCat && matchSearch;
   });
 
-  if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-  if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
-
-  if (!list.length) {
-    grid.innerHTML = '';
-    empty.style.display = 'block';
+  if (!filtered.length) {
+    grid.innerHTML = `<p style="color:var(--muted);">По вашему запросу ничего не найдено.</p>`;
     return;
   }
-  empty.style.display = 'none';
 
-  grid.innerHTML = list.map(p => `
+  grid.innerHTML = filtered.map(p => `
     <article class="product-card">
       <div>
-        <div class="product-top">
-          <span class="product-brand">${p.brand}</span>
-          ${p.badge ? `<span class="badge badge-${p.badgeType}">${p.badge}</span>` : ''}
-        </div>
-        <div class="product-emoji">${p.emoji}</div>
+        <div class="product-cat">${p.category}</div>
         <h3 class="product-title">${p.name}</h3>
         <p class="product-desc">${p.desc}</p>
       </div>
       <div class="product-bottom">
-        <div class="price-wrap">
-          ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ₽</span>` : ''}
-          <span class="cur-price">${p.price} ₽</span>
-        </div>
-        <button class="btn btn-primary" onclick="addToCart(${p.id})">В корзину</button>
+        <span class="product-price">${p.price} ₽</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">В корзину</button>
       </div>
     </article>
   `).join('');
 }
 
 function addToCart(productId) {
-  const product = PRODUCTS.find(p => p.id === productId);
-  if (!product) return;
+  const prod = PRODUCTS.find(p => p.id === productId);
+  if (!prod) return;
 
   const existing = state.cart.find(item => item.id === productId);
   if (existing) {
     existing.qty += 1;
   } else {
-    state.cart.push({ ...product, qty: 1 });
+    state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
   }
-  saveCart();
   renderCart();
 }
 
 function changeQty(productId, delta) {
-  const item = state.cart.find(i => i.id === productId);
-  if (!item) return;
-  item.qty += delta;
-  if (item.qty <= 0) {
-    state.cart = state.cart.filter(i => i.id !== productId);
-  }
-  saveCart();
-  renderCart();
-}
+  const idx = state.cart.findIndex(item => item.id === productId);
+  if (idx === -1) return;
 
-function saveCart() {
-  localStorage.setItem('forvape_cart', JSON.stringify(state.cart));
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) {
+    state.cart.splice(idx, 1);
+  }
+  renderCart();
 }
 
 function calculateTotals() {
   const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  let discount = 0;
 
-  if (state.promo && subtotal > 0) {
-    discount = state.promo.type === 'percent'
-      ? Math.round(subtotal * (state.promo.value / 100))
-      : Math.min(subtotal, state.promo.value);
+  let discount = 0;
+  if (subtotal > 0 && state.promo) {
+    if (state.promo.type === 'percent') {
+      discount = Math.round((subtotal * state.promo.value) / 100);
+    } else if (state.promo.type === 'fixed') {
+      discount = Math.min(subtotal, state.promo.value);
+    }
   }
 
-  const deliveryMethod = document.getElementById('deliveryMethod').value;
-  const delivery = (deliveryMethod === 'courier' && subtotal > 0) ? 300 : 0;
+  const deliveryMethod = document.getElementById('deliveryMethod')?.value || 'pickup';
+  const delivery = deliveryMethod === 'courier' && subtotal > 0 ? CONFIG.COURIER_PRICE : 0;
   const total = Math.max(0, subtotal - discount + delivery);
 
   return { subtotal, discount, delivery, total };
@@ -372,217 +194,272 @@ function renderCart() {
         <span>${item.price * item.qty} ₽ (${item.price} ₽/шт)</span>
       </div>
       <div class="qty-controls">
-        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+        <button type="button" class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
         <strong>${item.qty}</strong>
-        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        <button type="button" class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
       </div>
     </div>
   `).join('');
 
   const { subtotal, discount, delivery, total } = calculateTotals();
   document.getElementById('subtotalPrice').textContent = `${subtotal} ₽`;
-  document.getElementById('discountPrice').textContent = discount > 0 ? `−${discount} ₽` : '0 ₽';
+  document.getElementById('discountPrice').textContent = discount > 0 ? `-${discount} ₽` : '0 ₽';
   document.getElementById('deliveryPrice').textContent = delivery > 0 ? `${delivery} ₽` : 'Бесплатно';
   document.getElementById('totalPrice').textContent = `${total} ₽`;
+
   syncSubmitBtnVisibility();
 }
 
-/* ============================================================================
- * 6. НАСТРОЙКИ ШЛЮЗА И СОБЫТИЯ ИНТЕРФЕЙСА
- * ========================================================================== */
-function updateGatewayBadge() {
-  const label = document.getElementById('gatewayStatusLabel');
-  const dot = document.getElementById('gatewayDot');
-  const hint = document.getElementById('activeGatewayHint');
+function syncDeliveryFields() {
+  const method = document.getElementById('deliveryMethod')?.value;
+  const addressBox = document.getElementById('deliveryAddressBox');
+  const addressInput = document.getElementById('deliveryAddress');
+  if (!addressBox || !addressInput) return;
 
-  label.textContent = `Шлюз: ${CONFIG.ACTIVE_GATEWAY}`;
-  hint.textContent = `Активный шлюз: ${CONFIG.ACTIVE_GATEWAY}`;
-  dot.classList.toggle('live', CONFIG.ACTIVE_GATEWAY !== 'DEMO');
+  const isCourier = method === 'courier';
+  addressBox.style.display = isCourier ? 'block' : 'none';
+  addressInput.required = isCourier;
+
+  if (state.cart.length > 0) {
+    const { subtotal, discount, delivery, total } = calculateTotals();
+    document.getElementById('subtotalPrice').textContent = `${subtotal} ₽`;
+    document.getElementById('discountPrice').textContent = discount > 0 ? `-${discount} ₽` : '0 ₽';
+    document.getElementById('deliveryPrice').textContent = delivery > 0 ? `${delivery} ₽` : 'Бесплатно';
+    document.getElementById('totalPrice').textContent = `${total} ₽`;
+  }
 }
-function syncSubmitBtnVisibility() {
-  const btn = document.getElementById('submitOrderBtn');
-  if (!btn) return;
-  const drawerOpen = document.getElementById('cartDrawer').classList.contains('open');
-  const hasItems = state.cart.length > 0;
-  btn.style.display = (drawerOpen && hasItems) ? 'inline-flex' : 'none';
+
+function syncPaymentFields() {
+  const selected = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cash';
+  const cashBox = document.getElementById('cashChangeBox');
+  const transferBox = document.getElementById('transferNoteBox');
+
+  if (cashBox) {
+    cashBox.style.display = selected === 'cash' ? 'block' : 'none';
+  }
+  if (transferBox) {
+    transferBox.style.display = selected === 'transfer' ? 'block' : 'none';
+  }
 }
-function openCart() {
-  document.getElementById('cartDrawer').classList.add('open');
-  document.getElementById('cartOverlay').classList.add('open');
-  syncSubmitBtnVisibility();
+
+function applyPromo() {
+  const input = document.getElementById('promoInput');
+  const msg = document.getElementById('promoMessage');
+  const code = input.value.trim().toUpperCase();
+
+  if (!code) {
+    state.promo = null;
+    msg.textContent = '';
+    msg.className = 'promo-msg';
+    renderCart();
+    return;
+  }
+
+  const found = CONFIG.PROMO_CODES[code];
+  if (!found) {
+    state.promo = null;
+    msg.textContent = 'Промокод не найден';
+    msg.className = 'promo-msg err';
+    renderCart();
+    return;
+  }
+
+  state.promo = { code, ...found };
+  msg.textContent = `Применён промокод ${code} (${found.label})`;
+  msg.className = 'promo-msg ok';
+  renderCart();
 }
-function closeCart() {
-  document.getElementById('cartDrawer').classList.remove('open');
-  document.getElementById('cartOverlay').classList.remove('open');
-  syncSubmitBtnVisibility();
+
+function formatTelegramMessage(order) {
+  const itemsLines = order.items
+    .map(item => `• ${item.name} × ${item.qty} — ${item.price * item.qty} ₽`)
+    .join('\n');
+
+  const lines = [
+    `🆕 <b>Новый заказ #${order.id}</b>`,
+    `👤 <b>Имя:</b> ${escapeHtml(order.name)}`,
+    `📞 <b>Телефон:</b> ${escapeHtml(order.phone)}`,
+    order.tg ? `💬 <b>Telegram:</b> ${escapeHtml(order.tg)}` : null,
+    `📦 <b>Получение:</b> ${escapeHtml(order.deliveryLabel)}`,
+    order.address ? `📍 <b>Адрес:</b> ${escapeHtml(order.address)}` : null,
+    `💳 <b>Оплата:</b> ${escapeHtml(order.paymentLabel)}`,
+    order.paymentMethod === 'cash'
+      ? `💵 <b>Сдача с:</b> ${escapeHtml(order.changeFrom || 'Без сдачи')}`
+      : null,
+    ``,
+    `<b>Состав заказа:</b>`,
+    itemsLines,
+    order.discount > 0 ? `🏷 <b>Скидка:</b> -${order.discount} ₽` : null,
+    `🚚 <b>Доставка:</b> ${order.delivery > 0 ? `${order.delivery} ₽` : 'Бесплатно'}`,
+    `💰 <b>Итого:</b> ${order.total} ₽`,
+    order.comment ? `\n📝 <b>Комментарий:</b> ${escapeHtml(order.comment)}` : null
+  ].filter(Boolean);
+
+  return lines.join('\n');
 }
-function closeStatusModal() {
-  document.getElementById('statusModal').classList.remove('open');
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+async function sendOrderToTelegram(order) {
+  const text = formatTelegramMessage(order);
+
+  if (CONFIG.TELEGRAM_WORKER_URL) {
+    const res = await fetch(CONFIG.TELEGRAM_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order, text })
+    });
+    if (!res.ok) {
+      throw new Error('Ошибка отправки через Worker');
+    }
+    return { mode: 'live' };
+  }
+
+  if (CONFIG.TELEGRAM_BOT_TOKEN && CONFIG.TELEGRAM_CHAT_ID) {
+    const url = `https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: CONFIG.TELEGRAM_CHAT_ID,
+        text,
+        parse_mode: 'HTML'
+      })
+    });
+    if (!res.ok) {
+      throw new Error('Telegram API вернул ошибку');
+    }
+    return { mode: 'live' };
+  }
+
+  // Режим предпросмотра, если токен/чат ещё не вписаны
+  console.log('Заказ для Telegram:\n', text);
+  return { mode: 'demo', text };
+}
+
+async function handleOrderSubmit(e) {
+  e.preventDefault();
+  if (!state.cart.length) return;
+
+  const name = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  const tg = document.getElementById('customerTg').value.trim();
+  const deliverySelect = document.getElementById('deliveryMethod');
+  const deliveryMethod = deliverySelect.value;
+  const deliveryLabel = deliverySelect.options[deliverySelect.selectedIndex].text;
+  const address = deliveryMethod === 'courier'
+    ? document.getElementById('deliveryAddress').value.trim()
+    : '';
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cash';
+  const paymentLabel = paymentMethod === 'cash' ? 'Наличными' : 'Перевод';
+  const changeFrom = paymentMethod === 'cash'
+    ? document.getElementById('changeFromInput').value.trim()
+    : '';
+  const comment = document.getElementById('orderComment').value.trim();
+
+  if (!name || !phone) {
+    openStatusModal('Заполните данные', 'Укажите имя и телефон для связи по заказу.');
+    return;
+  }
+
+  if (deliveryMethod === 'courier' && !address) {
+    openStatusModal('Укажите адрес', 'Для доставки курьером необходимо заполнить адрес.');
+    return;
+  }
+
+  const { subtotal, discount, delivery, total } = calculateTotals();
+  const order = {
+    id: `FV-${Date.now().toString().slice(-6)}`,
+    name,
+    phone,
+    tg,
+    deliveryMethod,
+    deliveryLabel,
+    address,
+    paymentMethod,
+    paymentLabel,
+    changeFrom,
+    comment,
+    items: state.cart.map(i => ({ ...i })),
+    subtotal,
+    discount,
+    delivery,
+    total
+  };
+
+  const submitBtn = document.getElementById('submitOrderBtn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Отправка...';
+
+  try {
+    const result = await sendOrderToTelegram(order);
+
+    state.cart = [];
+    state.promo = null;
+    document.getElementById('promoInput').value = '';
+    document.getElementById('promoMessage').textContent = '';
+    document.getElementById('orderForm').reset();
+    syncDeliveryFields();
+    syncPaymentFields();
+    renderCart();
+    closeCart();
+
+    if (result.mode === 'live') {
+      openStatusModal(
+        `Заказ #${order.id} отправлен`,
+        'Заявка передана в Telegram. Менеджер свяжется с вами для подтверждения.'
+      );
+    } else {
+      openStatusModal(
+        `Заказ #${order.id} сформирован (тест)`,
+        'Токен или чат Telegram ещё не указаны в CONFIG.\n\nТекст заявки выведен в консоль браузера.'
+      );
+    }
+  } catch (err) {
+    openStatusModal('Ошибка отправки', err.message || 'Не удалось отправить заказ в Telegram.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить заказ';
+    syncSubmitBtnVisibility();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Проверка 18+
   if (localStorage.getItem('forvape_age_ok') === '1') {
     document.getElementById('ageBanner').classList.add('hidden');
   }
+
   document.getElementById('ageConfirmBtn').onclick = () => {
     localStorage.setItem('forvape_age_ok', '1');
     document.getElementById('ageBanner').classList.add('hidden');
   };
+
   document.getElementById('ageDeclineBtn').onclick = () => {
     window.location.href = 'https://google.com';
   };
 
-  // Категории, поиск, сортировка
-  document.querySelectorAll('.cat-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.category = btn.dataset.cat;
-      renderProducts();
-    };
-  });
-
-  const searchInput = document.getElementById('searchInput');
-  const clearBtn = document.getElementById('clearSearchBtn');
-  searchInput.oninput = (e) => {
+  document.getElementById('searchInput').addEventListener('input', e => {
     state.search = e.target.value;
-    clearBtn.style.display = state.search ? 'block' : 'none';
     renderProducts();
-  };
-  clearBtn.onclick = () => {
-    searchInput.value = '';
-    state.search = '';
-    clearBtn.style.display = 'none';
-    renderProducts();
-  };
-
-  document.getElementById('saleOnlyFilter').onchange = (e) => {
-    state.saleOnly = e.target.checked;
-    renderProducts();
-  };
-  document.getElementById('sortSelect').onchange = (e) => {
-    state.sort = e.target.value;
-    renderProducts();
-  };
-  document.getElementById('resetFiltersBtn').onclick = () => {
-    state.category = 'all';
-    state.search = '';
-    state.saleOnly = false;
-    searchInput.value = '';
-    document.getElementById('saleOnlyFilter').checked = false;
-    document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-    renderProducts();
-  };
-
-  // Корзина и оформление
-  document.getElementById('openCartBtn').onclick = openCart;
-  document.getElementById('closeCartBtn').onclick = closeCart;
-  document.getElementById('cartOverlay').onclick = closeCart;
-
-  document.getElementById('deliveryMethod').onchange = (e) => {
-    document.getElementById('deliveryAddress').style.display = e.target.value === 'courier' ? 'block' : 'none';
-    renderCart();
-  };
-
-  document.getElementById('applyPromoBtn').onclick = () => {
-    const code = document.getElementById('promoInput').value.trim().toUpperCase();
-    const msg = document.getElementById('promoMsg');
-    if (PROMOCODES[code]) {
-      state.promo = PROMOCODES[code];
-      msg.style.color = 'var(--accent)';
-      msg.textContent = `✓ ${PROMOCODES[code].label}`;
-    } else {
-      state.promo = null;
-      msg.style.color = 'var(--danger)';
-      msg.textContent = 'Промокод не найден';
-    }
-    renderCart();
-  };
-
-  document.getElementById('orderForm').onsubmit = async (e) => {
-    e.preventDefault();
-    if (!state.cart.length) return;
-
-    const deliverySelect = document.getElementById('deliveryMethod');
-    const paymentType = document.querySelector('input[name="paymentType"]:checked').value;
-    const { subtotal, discount, delivery, total } = calculateTotals();
-
-    const order = {
-      id: 'FV-' + Math.floor(100000 + Math.random() * 900000),
-      name: document.getElementById('customerName').value.trim(),
-      phone: document.getElementById('customerPhone').value.trim(),
-      tg: document.getElementById('customerTg').value.trim(),
-      deliveryLabel: deliverySelect.options[deliverySelect.selectedIndex].text,
-      address: deliverySelect.value === 'courier' ? document.getElementById('deliveryAddress').value.trim() : '',
-      comment: document.getElementById('orderComment').value.trim(),
-      paymentType,
-      items: [...state.cart],
-      subtotal,
-      discount,
-      delivery,
-      total
-    };
-
-    await PaymentGateway.startPayment(order);
-  };
-
-  // Модальное окно настроек
-  const settingsModal = document.getElementById('settingsModal');
-  document.getElementById('openSettingsBtn').onclick = () => {
-    document.getElementById('cfgGateway').value = CONFIG.ACTIVE_GATEWAY;
-    document.getElementById('cfgBackendUrl').value = CONFIG.BACKEND_PAYMENT_ENDPOINT;
-    document.getElementById('cfgYooShopId').value = CONFIG.YOOKASSA_SHOP_ID;
-    document.getElementById('cfgCpPublicId').value = CONFIG.CLOUDPAYMENTS_PUBLIC_ID;
-    document.getElementById('cfgRoboLogin').value = CONFIG.ROBOKASSA_MERCHANT_LOGIN;
-    document.getElementById('cfgTgToken').value = CONFIG.TELEGRAM_BOT_TOKEN;
-    document.getElementById('cfgTgChatId').value = CONFIG.TELEGRAM_CHAT_ID;
-    settingsModal.classList.add('open');
-  };
-  document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('open');
-
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-    };
   });
 
-  document.getElementById('saveSettingsBtn').onclick = () => {
-    CONFIG.ACTIVE_GATEWAY = document.getElementById('cfgGateway').value;
-    CONFIG.BACKEND_PAYMENT_ENDPOINT = document.getElementById('cfgBackendUrl').value.trim();
-    CONFIG.YOOKASSA_SHOP_ID = document.getElementById('cfgYooShopId').value.trim();
-    CONFIG.CLOUDPAYMENTS_PUBLIC_ID = document.getElementById('cfgCpPublicId').value.trim();
-    CONFIG.ROBOKASSA_MERCHANT_LOGIN = document.getElementById('cfgRoboLogin').value.trim();
-    CONFIG.TELEGRAM_BOT_TOKEN = document.getElementById('cfgTgToken').value.trim();
-    CONFIG.TELEGRAM_CHAT_ID = document.getElementById('cfgTgChatId').value.trim();
+  document.getElementById('openCartBtn').addEventListener('click', openCart);
+  document.getElementById('applyPromoBtn').addEventListener('click', applyPromo);
+  document.getElementById('deliveryMethod').addEventListener('change', syncDeliveryFields);
+  document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+    radio.addEventListener('change', syncPaymentFields);
+  });
+  document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
 
-    localStorage.setItem('forvape_config', JSON.stringify(CONFIG));
-    updateGatewayBadge();
-    settingsModal.classList.remove('open');
-  };
-
-  document.getElementById('testTgBtn').onclick = async () => {
-    CONFIG.TELEGRAM_BOT_TOKEN = document.getElementById('cfgTgToken').value.trim();
-    CONFIG.TELEGRAM_CHAT_ID = document.getElementById('cfgTgChatId').value.trim();
-    const ok = await sendOrderToTelegram({
-      id: 'TEST-001',
-      paymentStatus: 'Тестовое подключение',
-      name: 'Проверка ForVape',
-      phone: '+7 (999) 000-00-00',
-      deliveryLabel: 'Самовывоз',
-      items: [{ name: 'Тестовый товар', qty: 1, price: 100 }],
-      discount: 0,
-      total: 100
-    });
-    alert(ok ? '✅ Тестовое сообщение пришло в Telegram!' : '❌ Ошибка: проверьте Token и Chat ID.');
-  };
-
-  // Первый запуск
-  updateGatewayBadge();
+  updateTgBadge();
+  renderCategories();
   renderProducts();
   renderCart();
-  PaymentGateway.checkRedirectReturn();
+  syncDeliveryFields();
+  syncPaymentFields();
 });
