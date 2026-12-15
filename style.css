@@ -502,6 +502,12 @@ body {
   overflow-y: auto;
   flex: 1;
 }
+#submitOrderBtn{
+  margin: 10px 14px 14px;
+  width: calc(100% - 28px);
+  flex-shrink: 0;
+  
+}
 
 .cart-item {
   display: flex;
