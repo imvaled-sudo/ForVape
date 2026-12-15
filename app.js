@@ -1,5 +1,5 @@
 const CONFIG = {
-  // Укажи URL своего Cloudflare Worker (безопасно для токена бота)
+  // Укажи URL своего Cloudflare Worker (рекомендуется для скрытия токена бота)
   // или задай TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
   TELEGRAM_WORKER_URL: '',
   TELEGRAM_BOT_TOKEN: '',
@@ -10,19 +10,26 @@ const CONFIG = {
   PROMO_CODES: {
     FORVAPE10: { type: 'percent', value: 10, label: 'Скидка 10%' },
     SALE200: { type: 'fixed', value: 200, label: 'Скидка 200 ₽' }
-  }
+  },
+  TICKER_MESSAGES: [
+    { prefix: 'Промокод', text: 'FORVAPE10 даёт скидку 10% на заказ в корзине' },
+    { prefix: 'Бонус', text: 'SALE200 — скидка 200 ₽ при оформлении заказа' },
+    { prefix: 'Самовывоз', text: 'Забирай на ул. Ленина, 14 — без доплаты за доставку' },
+    { prefix: 'Оплата', text: 'Наличными (укажи нужную сдачу) или переводом после подтверждения' },
+    { prefix: 'Новинки', text: 'Свежие вкусы одноразок, жидкостей и расходников уже в разделе Ассортимент' }
+  ]
 };
 
 const PRODUCTS = [
-  { id: 1, name: 'Elf Bar Pi9000 Арбузный лёд', category: 'Одноразки', price: 1350, hit: true, specs: ['До 9000 тяг', 'Холодок'], desc: 'Сочный спелый арбуз с освежающим кулером.' },
+  { id: 1, name: 'Elf Bar Pi9000 Арбузный лёд', category: 'Одноразки', price: 1350, hit: true, specs: ['До 9000 тяг', 'Холодок / лёд'], desc: 'Сочный спелый арбуз с освежающим кулером.' },
   { id: 2, name: 'Lost Mary BM6000 Виноград', category: 'Одноразки', price: 1190, hit: true, specs: ['До 6000 тяг', 'Ягоды'], desc: 'Насыщенный вкус тёмного винограда в компактном корпусе.' },
-  { id: 3, name: 'Waka SoPro PA10000 Мята', category: 'Одноразки', price: 1490, hit: false, specs: ['До 10000 тяг', 'Мята'], desc: 'Чистая прохладная мята без лишней сладости.' },
-  { id: 4, name: 'GeekBar Pulse X Персик Лёд', category: 'Одноразки', price: 1650, hit: true, specs: ['Дисплей', 'Фрукты'], desc: 'Спелый персик со льдом и стабильной тягой.' },
-  { id: 5, name: 'Vaporesso XROS 4 Mini', category: 'POD-системы', price: 2290, hit: true, specs: ['1000 мАч', 'USB-C'], desc: 'Лёгкий алюминиевый корпус, точный обдув и быстрая зарядка.' },
+  { id: 3, name: 'Waka SoPro PA10000 Мята Лёд', category: 'Одноразки', price: 1490, hit: false, specs: ['До 10000 тяг', 'Мята / лёд'], desc: 'Чистая прохладная мята без лишней сладости.' },
+  { id: 4, name: 'GeekBar Pulse X Персик Лёд', category: 'Одноразки', price: 1650, hit: true, specs: ['Дисплей', 'Фрукты / лёд'], desc: 'Спелый персик со льдом и стабильной тягой.' },
+  { id: 5, name: 'Vaporesso XROS 4 Mini', category: 'POD-системы', price: 2290, hit: true, specs: ['1000 мАч', 'USB-C'], desc: 'Лёгкий корпус, точный обдув и быстрая зарядка.' },
   { id: 6, name: 'OXVA Xlim Pro 2', category: 'POD-системы', price: 2690, hit: true, specs: ['1300 мАч', 'Экран'], desc: 'Яркая вкусопередача, регулировка мощности и удобный картридж.' },
   { id: 7, name: 'Voopoo Argus G2', category: 'POD-системы', price: 2550, hit: false, specs: ['1000 мАч', '30 Вт'], desc: 'Стильный корпус с плавной настройкой тяги.' },
   { id: 8, name: 'Chaser Lux Мята Лимон', category: 'Жидкости', price: 590, hit: true, specs: ['30 мл', 'Цитрус + мята'], desc: 'Бодрящий лимон с морозной мятой для повседневного парения.' },
-  { id: 9, name: 'Husky Double Ice Ягоды', category: 'Жидкости', price: 620, hit: true, specs: ['30 мл', 'Лесные ягоды'], desc: 'Микс ягод с выраженным холодком.' },
+  { id: 9, name: 'Husky Double Ice Лесные ягоды', category: 'Жидкости', price: 620, hit: true, specs: ['30 мл', 'Ягодный микс'], desc: 'Яркий ягодный микс с выраженным холодком.' },
   { id: 10, name: 'Mad Liquid Кислая Вишня', category: 'Жидкости', price: 580, hit: false, specs: ['30 мл', 'Кисло-сладкий'], desc: 'Яркая вишня с лёгкой кислинкой.' },
   { id: 11, name: 'Brusko Виноград Энергетик', category: 'Жидкости', price: 540, hit: false, specs: ['30 мл', 'Энергетик'], desc: 'Знакомый вкус энергетика с виноградным акцентом.' },
   { id: 12, name: 'Картридж XROS 0.6 Ом (1 шт)', category: 'Расходники', price: 350, hit: true, specs: ['Mesh', 'RDL / MTL'], desc: 'Сменный картридж с сеткой для яркого вкуса.' },
@@ -35,6 +42,7 @@ const PRODUCTS = [
 const CATEGORIES = ['Все', 'Одноразки', 'POD-системы', 'Жидкости', 'Расходники', 'Аксессуары'];
 
 const state = {
+  page: 'home',
   category: 'Все',
   search: '',
   onlyHits: false,
@@ -42,6 +50,71 @@ const state = {
   cart: [],
   promo: null
 };
+
+function switchPage(pageName) {
+  state.page = pageName;
+
+  document.querySelectorAll('.page-section').forEach(sec => {
+    sec.classList.toggle('active', sec.id === `page-${pageName}`);
+  });
+
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === pageName);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openCatalogWithFilter(category, searchTerm) {
+  state.category = category || 'Все';
+  state.search = searchTerm || '';
+  document.getElementById('searchInput').value = state.search;
+  renderCategories();
+  renderProducts();
+  switchPage('catalog');
+}
+
+function renderTicker() {
+  const track = document.getElementById('tickerTrack');
+  if (!track) return;
+
+  const itemsHtml = CONFIG.TICKER_MESSAGES.map(m => `
+    <span class="ticker-item"><strong>${escapeHtml(m.prefix)}:</strong> ${escapeHtml(m.text)}</span>
+  `).join('');
+
+  // Дублируем контент для бесшовной бесконечной прокрутки
+  track.innerHTML = itemsHtml + itemsHtml;
+}
+
+function renderHomeFeatured() {
+  const grid = document.getElementById('homeFeaturedGrid');
+  if (!grid) return;
+
+  const featured = PRODUCTS.filter(p => p.hit).slice(0, 4);
+  grid.innerHTML = featured.map(p => renderProductCardHtml(p)).join('');
+}
+
+function renderProductCardHtml(p) {
+  return `
+    <article class="product-card">
+      <div>
+        <div class="product-top-meta">
+          <span class="product-cat">${p.category}</span>
+          ${p.hit ? '<span class="badge-hit">ХИТ</span>' : ''}
+        </div>
+        <h3 class="product-title">${p.name}</h3>
+        <p class="product-desc">${p.desc}</p>
+        <div class="product-specs">
+          ${p.specs.map(s => `<span class="spec-pill">${s}</span>`).join('')}
+        </div>
+      </div>
+      <div class="product-bottom">
+        <span class="product-price">${p.price} ₽</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">В корзину</button>
+      </div>
+    </article>
+  `;
+}
 
 function saveCart() {
   try {
@@ -67,13 +140,6 @@ function loadCart() {
       });
     }
   } catch (_) {}
-}
-
-function clearSavedCart() {
-  state.cart = [];
-  state.promo = null;
-  saveCart();
-  renderCart();
 }
 
 function isTelegramConfigured() {
@@ -124,18 +190,6 @@ function closeStatusModal() {
   document.getElementById('statusModal').classList.remove('open');
 }
 
-function resetFilters() {
-  state.category = 'Все';
-  state.search = '';
-  state.onlyHits = false;
-  state.sort = 'popular';
-  document.getElementById('searchInput').value = '';
-  document.getElementById('onlyHitsToggle').checked = false;
-  document.getElementById('sortSelect').value = 'popular';
-  renderCategories();
-  renderProducts();
-}
-
 function renderCategories() {
   const list = document.getElementById('categoryList');
   list.innerHTML = CATEGORIES.map(cat => `
@@ -181,31 +235,13 @@ function renderProducts() {
     grid.innerHTML = `
       <div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--muted);">
         <p style="margin:0 0 12px;">Ничего не найдено под выбранные фильтры.</p>
-        <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()">Сбросить фильтры</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openCatalogWithFilter('Все', '')">Сбросить фильтры</button>
       </div>
     `;
     return;
   }
 
-  grid.innerHTML = list.map(p => `
-    <article class="product-card">
-      <div>
-        <div class="product-top-meta">
-          <span class="product-cat">${p.category}</span>
-          ${p.hit ? '<span class="badge-hit">ХИТ</span>' : ''}
-        </div>
-        <h3 class="product-title">${p.name}</h3>
-        <p class="product-desc">${p.desc}</p>
-        <div class="product-specs">
-          ${p.specs.map(s => `<span class="spec-pill">${s}</span>`).join('')}
-        </div>
-      </div>
-      <div class="product-bottom">
-        <span class="product-price">${p.price} ₽</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">В корзину</button>
-      </div>
-    </article>
-  `).join('');
+  grid.innerHTML = list.map(p => renderProductCardHtml(p)).join('');
 }
 
 function addToCart(productId) {
@@ -588,8 +624,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
 
-  document.getElementById('catalogTotalCount').textContent = PRODUCTS.length;
-
+  renderTicker();
+  renderHomeFeatured();
   loadCart();
   updateTgBadge();
   renderCategories();
