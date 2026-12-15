@@ -469,7 +469,7 @@ body {
   right: 0;
   width: 100%;
   max-width: 440px;
-  height: 100vh;
+  height: 100dvh;
   background: var(--surface);
   border-left: 1px solid var(--border);
   z-index: 210;
@@ -749,5 +749,23 @@ input:focus, select:focus, textarea:focus {
   }
   .grid-2 {
     grid-template-columns: 1fr;
+  }
+  .drawer-body {
+    padding: 12px 14px 20px;
+  }
+    .order-form {
+      gap: 7px;
+    }
+  .order-form input,
+  .order-form select,
+  .order-form text-area{
+    padding: 8px 10px;
+  }
+  .summary-block{
+    padding: 10px 12px;
+    margin: 4px 0;
+  }
+  .btn-block{
+    padding: 12px;
   }
 }
