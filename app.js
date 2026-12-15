@@ -360,6 +360,7 @@ function renderCart() {
   if (!state.cart.length) {
     container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:40px 0;">Корзина пока пуста. Добавьте товары из каталога.</p>`;
     formWrapper.style.display = 'none';
+    syncSubmitBtnVisibility();
     return;
   }
 
@@ -383,6 +384,7 @@ function renderCart() {
   document.getElementById('discountPrice').textContent = discount > 0 ? `−${discount} ₽` : '0 ₽';
   document.getElementById('deliveryPrice').textContent = delivery > 0 ? `${delivery} ₽` : 'Бесплатно';
   document.getElementById('totalPrice').textContent = `${total} ₽`;
+  syncSubmitBtnVisibility();
 }
 
 /* ============================================================================
@@ -397,14 +399,22 @@ function updateGatewayBadge() {
   hint.textContent = `Активный шлюз: ${CONFIG.ACTIVE_GATEWAY}`;
   dot.classList.toggle('live', CONFIG.ACTIVE_GATEWAY !== 'DEMO');
 }
-
+function syncSubmitBtnVisibility() {
+  const btn = document.getElementById('submitOrderBtn');
+  if (!btn) return;
+  const drawerOpen = document.getElementById('cartDrawer').classList.contains('open');
+  const hasItems = state.cart.length > 0;
+  btn.style.display = (drawerOpen && hasItems) ? 'inline-flex' : 'none';
+}
 function openCart() {
   document.getElementById('cartDrawer').classList.add('open');
   document.getElementById('cartOverlay').classList.add('open');
+  syncSubmitBtnVisibility();
 }
 function closeCart() {
   document.getElementById('cartDrawer').classList.remove('open');
   document.getElementById('cartOverlay').classList.remove('open');
+  syncSubmitBtnVisibility();
 }
 function closeStatusModal() {
   document.getElementById('statusModal').classList.remove('open');
