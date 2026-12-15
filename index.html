@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ForVape — Каталог</title>
+  <title>ForVape — Онлайн-каталог</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Плашка 18+ -->
   <div class="age-banner" id="ageBanner">
     <div class="age-banner-inner">
-      <span>18+ Только для совершеннолетних пользователей. Информация носит ознакомительный характер.</span>
+      <span>18+ Строго для совершеннолетних. Каталог представлен в ознакомительных целях.</span>
       <div class="age-actions">
         <button type="button" class="btn btn-primary btn-sm" id="ageConfirmBtn">Мне есть 18</button>
         <button type="button" class="btn btn-ghost btn-sm" id="ageDeclineBtn">Выйти</button>
@@ -21,7 +21,7 @@
   <!-- Шапка -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#" class="logo">
+      <a href="#" class="logo" onclick="resetFilters(); return false;">
         <span class="logo-badge">⚡</span>
         <span>ForVape</span>
       </a>
@@ -30,15 +30,15 @@
         <input
           type="search"
           id="searchInput"
-          placeholder="Поиск по каталогу (POD, жидкость, вкус...)"
+          placeholder="Поиск по вкусу, модели, бренду или крепости..."
           autocomplete="off"
         />
       </div>
 
       <div class="header-actions">
-        <div class="gateway-pill" id="tgStatusPill" title="Статус отправки в Telegram">
+        <div class="gateway-pill" id="tgStatusPill" title="Статус отправки заявок в Telegram">
           <span class="status-dot" id="tgDot"></span>
-          <span id="tgStatusLabel">TG: настройка</span>
+          <span id="tgStatusLabel">TG: тест</span>
         </div>
 
         <button type="button" class="cart-btn" id="openCartBtn">
@@ -52,19 +52,55 @@
 
   <!-- Основной контент -->
   <main class="container">
-    <section class="hero">
-      <div>
+    <!-- Промо-блок / витрина -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-tag">🔥 Офлайн-оформление · Без предоплаты на сайте</span>
         <h1>Каталог ForVape</h1>
-        <p>Оформление заказа без предоплаты на сайте — выберите получение и способ оплаты, заказ сразу уйдёт в Telegram.</p>
+        <p>Собирай заказ в корзину, выбирай самовывоз или доставку и способ оплаты (наличными со сдачей или переводом) — заявка сразу уйдёт в Telegram.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <strong id="catalogTotalCount">16</strong>
+          <span>позиций в наличии</span>
+        </div>
+        <div class="stat-box">
+          <strong>0 ₽</strong>
+          <span>оплата на сайте</span>
+        </div>
       </div>
     </section>
 
-    <!-- Категории -->
-    <div class="categories" id="categoryList"></div>
+    <!-- Панель категорий, сортировки и быстрых фильтров -->
+    <div class="toolbar">
+      <div class="categories" id="categoryList"></div>
 
-    <!-- Товары -->
+      <div class="toolbar-right">
+        <label class="chip-toggle">
+          <input type="checkbox" id="onlyHitsToggle" />
+          <span>Только хиты</span>
+        </label>
+
+        <select id="sortSelect" aria-label="Сортировка товаров">
+          <option value="popular">Сначала популярные</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="name-asc">По названию (А–Я)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Сетка товаров -->
     <section class="products-grid" id="productsGrid"></section>
   </main>
+
+  <!-- Футер -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>ForVape · Самовывоз и доставка по городу</span>
+      <button type="button" class="link-btn" onclick="clearSavedCart()">Очистить корзину</button>
+    </div>
+  </footer>
 
   <!-- Затемнение корзины -->
   <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
@@ -72,7 +108,10 @@
   <!-- Выдвижная корзина -->
   <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина заказа">
     <div class="drawer-header">
-      <h2>Ваш заказ</h2>
+      <div>
+        <h2>Ваш заказ</h2>
+        <span class="drawer-subtitle" id="drawerSummaryHint">Добавьте товары для оформления</span>
+      </div>
       <button type="button" class="icon-btn" onclick="closeCart()" aria-label="Закрыть">✕</button>
     </div>
 
@@ -81,11 +120,19 @@
 
       <div id="checkoutFormWrapper" style="display: none;">
         <form id="orderForm">
+          <!-- Быстрые рекомендации к заказу -->
+          <div class="upsell-box" id="upsellBox">
+            <div class="upsell-header">
+              <span>Часто берут к заказу</span>
+            </div>
+            <div class="upsell-list" id="upsellList"></div>
+          </div>
+
           <!-- Промокод -->
           <div class="form-section">
-            <label class="field-label" for="promoInput">Промокод</label>
+            <label class="field-label" for="promoInput">Промокод (например: FORVAPE10, SALE200)</label>
             <div class="promo-row">
-              <input type="text" id="promoInput" placeholder="FORVAPE10" />
+              <input type="text" id="promoInput" placeholder="Введите промокод" />
               <button type="button" class="btn btn-outline btn-sm" id="applyPromoBtn">Применить</button>
             </div>
             <div class="promo-msg" id="promoMessage"></div>
@@ -104,13 +151,26 @@
           <!-- Способ получения -->
           <div class="form-section">
             <h3 class="section-title">Способ получения</h3>
-            <select id="deliveryMethod">
-              <option value="pickup" selected>Самовывоз — ForVape Центр (ул. Ленина, 14)</option>
-              <option value="courier">Доставка курьером (+300 ₽)</option>
-            </select>
+            <div class="radio-cards">
+              <label class="radio-card">
+                <input type="radio" name="deliveryType" value="pickup" checked />
+                <div class="radio-card-body">
+                  <strong>Самовывоз</strong>
+                  <span>ForVape Центр (ул. Ленина, 14) · Бесплатно</span>
+                </div>
+              </label>
+
+              <label class="radio-card">
+                <input type="radio" name="deliveryType" value="courier" />
+                <div class="radio-card-body">
+                  <strong>Доставка курьером</strong>
+                  <span>По городу · +300 ₽</span>
+                </div>
+              </label>
+            </div>
 
             <div class="field-group mt-10" id="deliveryAddressBox" style="display: none;">
-              <input type="text" id="deliveryAddress" placeholder="Адрес доставки (улица, дом, подъезд/кв.) *" />
+              <input type="text" id="deliveryAddress" placeholder="Адрес доставки (улица, дом, подъезд, кв.) *" />
             </div>
           </div>
 
@@ -136,7 +196,7 @@
               </label>
             </div>
 
-            <!-- Поле сдачи для наличных -->
+            <!-- Сдача с... -->
             <div class="field-group mt-10" id="cashChangeBox">
               <input
                 type="text"
@@ -147,14 +207,14 @@
 
             <!-- Подсказка для перевода -->
             <div class="info-note mt-10" id="transferNoteBox" style="display: none;">
-              Менеджер отправит актуальные реквизиты для перевода в Telegram после оформления заказа.
+              Менеджер отправит реквизиты для перевода в Telegram после оформления заявки.
             </div>
           </div>
 
           <!-- Комментарий -->
           <div class="form-section">
             <h3 class="section-title">Комментарий к заказу</h3>
-            <textarea id="orderComment" rows="2" placeholder="Пожелания по заказу или времени..."></textarea>
+            <textarea id="orderComment" rows="2" placeholder="Удобное время, детали по вкусу или доставке..."></textarea>
           </div>
 
           <!-- Итоги -->
@@ -172,7 +232,7 @@
               <span id="deliveryPrice">Бесплатно</span>
             </div>
             <div class="summary-row summary-total">
-              <span>Итого к оплате:</span>
+              <span>Итого:</span>
               <span id="totalPrice">0 ₽</span>
             </div>
           </div>
@@ -180,18 +240,18 @@
       </div>
     </div>
 
-    <!-- Парящая кнопка отправки -->
+    <!-- Парящая скруглённая кнопка отправки -->
     <button type="submit" form="orderForm" class="btn btn-primary" id="submitOrderBtn">
-      Отправить заказ
+      Отправить заказ в Telegram
     </button>
   </aside>
 
   <!-- Модальное окно статуса заказа -->
   <div class="modal-backdrop" id="statusModal">
     <div class="modal-card">
-      <h3 id="statusModalTitle">Заказ оформлен</h3>
+      <h3 id="statusModalTitle">Заявка отправлена</h3>
       <p id="statusModalText"></p>
-      <button type="button" class="btn btn-primary btn-block" onclick="closeStatusModal()">Понятно</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeStatusModal()">Отлично</button>
     </div>
   </div>
 
