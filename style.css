@@ -502,7 +502,18 @@ body {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 96px;
+  padding: 16px 20px 96px;
+}
+.drawer-body *,
+.drawer-boty *::before,
+.drawer-body *::after{
+  box-sizing: border-box;
+}
+.drawer-body h3,
+.drawer-body h4,
+.darwer-body .section-title,
+.drawer-body .field-label {
+  text-align: center;
 }
 #submitOrderBtn{
   position: fixed;
