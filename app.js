@@ -1,10 +1,12 @@
 const CONFIG = {
-  // Можно указать прямой URL Cloudflare Worker (рекомендуется, чтобы скрыть токен бота)
-  // или задать TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
+  // Укажи URL своего Cloudflare Worker (безопасно для токена бота)
+  // или задай TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
   TELEGRAM_WORKER_URL: '',
   TELEGRAM_BOT_TOKEN: '',
   TELEGRAM_CHAT_ID: '',
+  PICKUP_LABEL: 'Самовывоз — ForVape Центр (ул. Ленина, 14)',
   COURIER_PRICE: 300,
+  STORAGE_KEY: 'forvape_cart_v1',
   PROMO_CODES: {
     FORVAPE10: { type: 'percent', value: 10, label: 'Скидка 10%' },
     SALE200: { type: 'fixed', value: 200, label: 'Скидка 200 ₽' }
@@ -12,22 +14,67 @@ const CONFIG = {
 };
 
 const PRODUCTS = [
-  { id: 1, name: 'Elf Bar Pi9000 Арбузный лёд', category: 'Одноразки', price: 1350, desc: 'До 9000 затяжек, освежающий арбуз с холодком.' },
-  { id: 2, name: 'Lost Mary BM6000 Виноград', category: 'Одноразки', price: 1190, desc: 'Компактный формат, насыщенный вкус тёмного винограда.' },
-  { id: 3, name: 'XROS 4 Mini POD-система', category: 'POD-системы', price: 2290, desc: 'Лёгкий корпус, регулировка обдува и быстрая зарядка.' },
-  { id: 4, name: 'Chaser Lux Мята Лимон', category: 'Жидкости', price: 590, desc: 'Яркий цитрус с прохладной мятой, 30 мл.' },
-  { id: 5, name: 'Husky Double Ice Ягоды', category: 'Жидкости', price: 620, desc: 'Лесные ягоды с морозным послевкусием, 30 мл.' },
-  { id: 6, name: 'Картридж XROS 0.6 Ом', category: 'Расходники', price: 350, desc: 'Сменный картридж с сеткой для чистой вкусопередачи.' }
+  { id: 1, name: 'Elf Bar Pi9000 Арбузный лёд', category: 'Одноразки', price: 1350, hit: true, specs: ['До 9000 тяг', 'Холодок'], desc: 'Сочный спелый арбуз с освежающим кулером.' },
+  { id: 2, name: 'Lost Mary BM6000 Виноград', category: 'Одноразки', price: 1190, hit: true, specs: ['До 6000 тяг', 'Ягоды'], desc: 'Насыщенный вкус тёмного винограда в компактном корпусе.' },
+  { id: 3, name: 'Waka SoPro PA10000 Мята', category: 'Одноразки', price: 1490, hit: false, specs: ['До 10000 тяг', 'Мята'], desc: 'Чистая прохладная мята без лишней сладости.' },
+  { id: 4, name: 'GeekBar Pulse X Персик Лёд', category: 'Одноразки', price: 1650, hit: true, specs: ['Дисплей', 'Фрукты'], desc: 'Спелый персик со льдом и стабильной тягой.' },
+  { id: 5, name: 'Vaporesso XROS 4 Mini', category: 'POD-системы', price: 2290, hit: true, specs: ['1000 мАч', 'USB-C'], desc: 'Лёгкий алюминиевый корпус, точный обдув и быстрая зарядка.' },
+  { id: 6, name: 'OXVA Xlim Pro 2', category: 'POD-системы', price: 2690, hit: true, specs: ['1300 мАч', 'Экран'], desc: 'Яркая вкусопередача, регулировка мощности и удобный картридж.' },
+  { id: 7, name: 'Voopoo Argus G2', category: 'POD-системы', price: 2550, hit: false, specs: ['1000 мАч', '30 Вт'], desc: 'Стильный корпус с плавной настройкой тяги.' },
+  { id: 8, name: 'Chaser Lux Мята Лимон', category: 'Жидкости', price: 590, hit: true, specs: ['30 мл', 'Цитрус + мята'], desc: 'Бодрящий лимон с морозной мятой для повседневного парения.' },
+  { id: 9, name: 'Husky Double Ice Ягоды', category: 'Жидкости', price: 620, hit: true, specs: ['30 мл', 'Лесные ягоды'], desc: 'Микс ягод с выраженным холодком.' },
+  { id: 10, name: 'Mad Liquid Кислая Вишня', category: 'Жидкости', price: 580, hit: false, specs: ['30 мл', 'Кисло-сладкий'], desc: 'Яркая вишня с лёгкой кислинкой.' },
+  { id: 11, name: 'Brusko Виноград Энергетик', category: 'Жидкости', price: 540, hit: false, specs: ['30 мл', 'Энергетик'], desc: 'Знакомый вкус энергетика с виноградным акцентом.' },
+  { id: 12, name: 'Картридж XROS 0.6 Ом (1 шт)', category: 'Расходники', price: 350, hit: true, specs: ['Mesh', 'RDL / MTL'], desc: 'Сменный картридж с сеткой для яркого вкуса.' },
+  { id: 13, name: 'Картридж Xlim Top Fill 0.8 Ом', category: 'Расходники', price: 360, hit: false, specs: ['Top Fill', 'MTL'], desc: 'Удобная верхняя заправка без протечек.' },
+  { id: 14, name: 'Испаритель GTX 0.6 Ом', category: 'Расходники', price: 290, hit: false, specs: ['Mesh', '20–26 Вт'], desc: 'Сменный испаритель с чистой передачей оттенков.' },
+  { id: 15, name: 'Кабель USB Type-C плетёный', category: 'Аксессуары', price: 250, hit: false, specs: ['1 м', 'Быстрая зарядка'], desc: 'Надёжный кабель в тканевой оплётке.' },
+  { id: 16, name: 'Шейный ремешок ForVape', category: 'Аксессуары', price: 220, hit: false, specs: ['Регулировка', 'Силикон'], desc: 'Удобный подвес, чтобы устройство всегда было под рукой.' }
 ];
 
-const CATEGORIES = ['Все', 'Одноразки', 'POD-системы', 'Жидкости', 'Расходники'];
+const CATEGORIES = ['Все', 'Одноразки', 'POD-системы', 'Жидкости', 'Расходники', 'Аксессуары'];
 
 const state = {
   category: 'Все',
   search: '',
+  onlyHits: false,
+  sort: 'popular',
   cart: [],
   promo: null
 };
+
+function saveCart() {
+  try {
+    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state.cart));
+  } catch (_) {}
+}
+
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      state.cart = parsed.filter(item =>
+        item &&
+        typeof item.id === 'number' &&
+        typeof item.qty === 'number' &&
+        item.qty > 0 &&
+        PRODUCTS.some(p => p.id === item.id)
+      ).map(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        return { id: prod.id, name: prod.name, price: prod.price, qty: item.qty };
+      });
+    }
+  } catch (_) {}
+}
+
+function clearSavedCart() {
+  state.cart = [];
+  state.promo = null;
+  saveCart();
+  renderCart();
+}
 
 function isTelegramConfigured() {
   return Boolean(
@@ -77,6 +124,18 @@ function closeStatusModal() {
   document.getElementById('statusModal').classList.remove('open');
 }
 
+function resetFilters() {
+  state.category = 'Все';
+  state.search = '';
+  state.onlyHits = false;
+  state.sort = 'popular';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('onlyHitsToggle').checked = false;
+  document.getElementById('sortSelect').value = 'popular';
+  renderCategories();
+  renderProducts();
+}
+
 function renderCategories() {
   const list = document.getElementById('categoryList');
   list.innerHTML = CATEGORIES.map(cat => `
@@ -98,27 +157,48 @@ function renderProducts() {
   const grid = document.getElementById('productsGrid');
   const q = state.search.trim().toLowerCase();
 
-  const filtered = PRODUCTS.filter(p => {
+  let list = PRODUCTS.filter(p => {
     const matchCat = state.category === 'Все' || p.category === state.category;
+    const matchHits = !state.onlyHits || p.hit;
     const matchSearch =
       !q ||
       p.name.toLowerCase().includes(q) ||
       p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
-    return matchCat && matchSearch;
+      p.category.toLowerCase().includes(q) ||
+      p.specs.some(s => s.toLowerCase().includes(q));
+    return matchCat && matchHits && matchSearch;
   });
 
-  if (!filtered.length) {
-    grid.innerHTML = `<p style="color:var(--muted);">По вашему запросу ничего не найдено.</p>`;
+  if (state.sort === 'price-asc') {
+    list = [...list].sort((a, b) => a.price - b.price);
+  } else if (state.sort === 'price-desc') {
+    list = [...list].sort((a, b) => b.price - a.price);
+  } else if (state.sort === 'name-asc') {
+    list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  }
+
+  if (!list.length) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--muted);">
+        <p style="margin:0 0 12px;">Ничего не найдено под выбранные фильтры.</p>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()">Сбросить фильтры</button>
+      </div>
+    `;
     return;
   }
 
-  grid.innerHTML = filtered.map(p => `
+  grid.innerHTML = list.map(p => `
     <article class="product-card">
       <div>
-        <div class="product-cat">${p.category}</div>
+        <div class="product-top-meta">
+          <span class="product-cat">${p.category}</span>
+          ${p.hit ? '<span class="badge-hit">ХИТ</span>' : ''}
+        </div>
         <h3 class="product-title">${p.name}</h3>
         <p class="product-desc">${p.desc}</p>
+        <div class="product-specs">
+          ${p.specs.map(s => `<span class="spec-pill">${s}</span>`).join('')}
+        </div>
       </div>
       <div class="product-bottom">
         <span class="product-price">${p.price} ₽</span>
@@ -138,6 +218,7 @@ function addToCart(productId) {
   } else {
     state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
   }
+  saveCart();
   renderCart();
 }
 
@@ -149,7 +230,12 @@ function changeQty(productId, delta) {
   if (state.cart[idx].qty <= 0) {
     state.cart.splice(idx, 1);
   }
+  saveCart();
   renderCart();
+}
+
+function getDeliveryType() {
+  return document.querySelector('input[name="deliveryType"]:checked')?.value || 'pickup';
 }
 
 function calculateTotals() {
@@ -164,20 +250,47 @@ function calculateTotals() {
     }
   }
 
-  const deliveryMethod = document.getElementById('deliveryMethod')?.value || 'pickup';
-  const delivery = deliveryMethod === 'courier' && subtotal > 0 ? CONFIG.COURIER_PRICE : 0;
+  const deliveryType = getDeliveryType();
+  const delivery = deliveryType === 'courier' && subtotal > 0 ? CONFIG.COURIER_PRICE : 0;
   const total = Math.max(0, subtotal - discount + delivery);
 
   return { subtotal, discount, delivery, total };
 }
 
+function renderUpsell() {
+  const upsellList = document.getElementById('upsellList');
+  if (!upsellList) return;
+
+  const candidates = PRODUCTS
+    .filter(p => (p.category === 'Расходники' || p.category === 'Аксессуары') && !state.cart.some(c => c.id === p.id))
+    .slice(0, 2);
+
+  if (!candidates.length) {
+    document.getElementById('upsellBox').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('upsellBox').style.display = 'block';
+  upsellList.innerHTML = candidates.map(p => `
+    <div class="upsell-item">
+      <div>
+        <strong>${p.name}</strong>
+        <span>${p.price} ₽</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="addToCart(${p.id})">+ Добавить</button>
+    </div>
+  `).join('');
+}
+
 function renderCart() {
   const countEl = document.getElementById('cartCount');
+  const subtitleEl = document.getElementById('drawerSummaryHint');
   const container = document.getElementById('cartItemsContainer');
   const formWrapper = document.getElementById('checkoutFormWrapper');
 
   const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
   countEl.textContent = totalQty;
+  subtitleEl.textContent = totalQty > 0 ? `Товаров в заказе: ${totalQty} шт.` : 'Добавьте товары для оформления';
 
   if (!state.cart.length) {
     container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:40px 0;">Корзина пока пуста. Добавьте товары из каталога.</p>`;
@@ -201,6 +314,8 @@ function renderCart() {
     </div>
   `).join('');
 
+  renderUpsell();
+
   const { subtotal, discount, delivery, total } = calculateTotals();
   document.getElementById('subtotalPrice').textContent = `${subtotal} ₽`;
   document.getElementById('discountPrice').textContent = discount > 0 ? `-${discount} ₽` : '0 ₽';
@@ -211,12 +326,12 @@ function renderCart() {
 }
 
 function syncDeliveryFields() {
-  const method = document.getElementById('deliveryMethod')?.value;
+  const deliveryType = getDeliveryType();
   const addressBox = document.getElementById('deliveryAddressBox');
   const addressInput = document.getElementById('deliveryAddress');
   if (!addressBox || !addressInput) return;
 
-  const isCourier = method === 'courier';
+  const isCourier = deliveryType === 'courier';
   addressBox.style.display = isCourier ? 'block' : 'none';
   addressInput.required = isCourier;
 
@@ -270,6 +385,13 @@ function applyPromo() {
   renderCart();
 }
 
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
 function formatTelegramMessage(order) {
   const itemsLines = order.items
     .map(item => `• ${item.name} × ${item.qty} — ${item.price * item.qty} ₽`)
@@ -287,22 +409,15 @@ function formatTelegramMessage(order) {
       ? `💵 <b>Сдача с:</b> ${escapeHtml(order.changeFrom || 'Без сдачи')}`
       : null,
     ``,
-    `<b>Состав заказа:</b>`,
+    `<b>Товары:</b>`,
     itemsLines,
-    order.discount > 0 ? `🏷 <b>Скидка:</b> -${order.discount} ₽` : null,
+    order.discount > 0 ? `🏷 <b>Скидка (${escapeHtml(order.promoCode)}):</b> -${order.discount} ₽` : null,
     `🚚 <b>Доставка:</b> ${order.delivery > 0 ? `${order.delivery} ₽` : 'Бесплатно'}`,
     `💰 <b>Итого:</b> ${order.total} ₽`,
     order.comment ? `\n📝 <b>Комментарий:</b> ${escapeHtml(order.comment)}` : null
   ].filter(Boolean);
 
   return lines.join('\n');
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
 }
 
 async function sendOrderToTelegram(order) {
@@ -337,7 +452,6 @@ async function sendOrderToTelegram(order) {
     return { mode: 'live' };
   }
 
-  // Режим предпросмотра, если токен/чат ещё не вписаны
   console.log('Заказ для Telegram:\n', text);
   return { mode: 'demo', text };
 }
@@ -349,10 +463,11 @@ async function handleOrderSubmit(e) {
   const name = document.getElementById('customerName').value.trim();
   const phone = document.getElementById('customerPhone').value.trim();
   const tg = document.getElementById('customerTg').value.trim();
-  const deliverySelect = document.getElementById('deliveryMethod');
-  const deliveryMethod = deliverySelect.value;
-  const deliveryLabel = deliverySelect.options[deliverySelect.selectedIndex].text;
-  const address = deliveryMethod === 'courier'
+  const deliveryType = getDeliveryType();
+  const deliveryLabel = deliveryType === 'courier'
+    ? `Доставка курьером (+${CONFIG.COURIER_PRICE} ₽)`
+    : CONFIG.PICKUP_LABEL;
+  const address = deliveryType === 'courier'
     ? document.getElementById('deliveryAddress').value.trim()
     : '';
   const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cash';
@@ -367,8 +482,8 @@ async function handleOrderSubmit(e) {
     return;
   }
 
-  if (deliveryMethod === 'courier' && !address) {
-    openStatusModal('Укажите адрес', 'Для доставки курьером необходимо заполнить адрес.');
+  if (deliveryType === 'courier' && !address) {
+    openStatusModal('Укажите адрес', 'Для доставки курьером укажите адрес.');
     return;
   }
 
@@ -378,13 +493,14 @@ async function handleOrderSubmit(e) {
     name,
     phone,
     tg,
-    deliveryMethod,
+    deliveryType,
     deliveryLabel,
     address,
     paymentMethod,
     paymentLabel,
     changeFrom,
     comment,
+    promoCode: state.promo ? state.promo.code : '',
     items: state.cart.map(i => ({ ...i })),
     subtotal,
     discount,
@@ -401,6 +517,7 @@ async function handleOrderSubmit(e) {
 
     state.cart = [];
     state.promo = null;
+    saveCart();
     document.getElementById('promoInput').value = '';
     document.getElementById('promoMessage').textContent = '';
     document.getElementById('orderForm').reset();
@@ -412,11 +529,11 @@ async function handleOrderSubmit(e) {
     if (result.mode === 'live') {
       openStatusModal(
         `Заказ #${order.id} отправлен`,
-        'Заявка передана в Telegram. Менеджер свяжется с вами для подтверждения.'
+        'Заявка ушла в Telegram. Менеджер свяжется с вами для подтверждения.'
       );
     } else {
       openStatusModal(
-        `Заказ #${order.id} сформирован (тест)`,
+        `Заказ #${order.id} оформлен (тест)`,
         'Токен или чат Telegram ещё не указаны в CONFIG.\n\nТекст заявки выведен в консоль браузера.'
       );
     }
@@ -424,7 +541,7 @@ async function handleOrderSubmit(e) {
     openStatusModal('Ошибка отправки', err.message || 'Не удалось отправить заказ в Telegram.');
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = 'Отправить заказ';
+    submitBtn.textContent = 'Отправить заказ в Telegram';
     syncSubmitBtnVisibility();
   }
 }
@@ -448,14 +565,32 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProducts();
   });
 
+  document.getElementById('onlyHitsToggle').addEventListener('change', e => {
+    state.onlyHits = e.target.checked;
+    renderProducts();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    state.sort = e.target.value;
+    renderProducts();
+  });
+
   document.getElementById('openCartBtn').addEventListener('click', openCart);
   document.getElementById('applyPromoBtn').addEventListener('click', applyPromo);
-  document.getElementById('deliveryMethod').addEventListener('change', syncDeliveryFields);
+
+  document.querySelectorAll('input[name="deliveryType"]').forEach(radio => {
+    radio.addEventListener('change', syncDeliveryFields);
+  });
+
   document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
     radio.addEventListener('change', syncPaymentFields);
   });
+
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
 
+  document.getElementById('catalogTotalCount').textContent = PRODUCTS.length;
+
+  loadCart();
   updateTgBadge();
   renderCategories();
   renderProducts();
