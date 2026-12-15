@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Плашка 18+ -->
+  <!-- 18+ -->
   <div class="age-banner" id="ageBanner">
     <div class="age-banner-inner">
       <span>18+ Строго для совершеннолетних. Информация на сайте носит ознакомительный характер.</span>
@@ -18,7 +18,7 @@
     </div>
   </div>
 
-  <!-- Шапка с вкладками Главная / Ассортимент -->
+  <!-- Шапка -->
   <header class="site-header">
     <div class="header-inner">
       <a href="#home" class="logo" onclick="switchPage('home'); return false;">
@@ -50,7 +50,7 @@
     </div>
   </header>
 
-  <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ ==================== -->
+  <!-- ==================== ГЛАВНАЯ ==================== -->
   <main class="container page-section active" id="page-home">
     <section class="hero-card">
       <div class="hero-main">
@@ -58,8 +58,7 @@
         <h1>ForVape — твой спот с паром и вкусом</h1>
         <p>
           На главной — ключевые фишки, актуальные акции и быстрый вход в каталог. Собирай заказ,
-          выбирай самовывоз или доставку и способ оплаты (наличными со сдачей или переводом) —
-          заявка сразу уходит в Telegram.
+          выбирай самовывоз или доставку и способ оплаты (наличными или переводом) — доставка за 60 минут.
         </p>
         <div class="hero-buttons">
           <button type="button" class="btn btn-primary" onclick="switchPage('catalog')">
@@ -73,7 +72,7 @@
 
       <div class="hero-highlights">
         <div class="highlight-tile">
-          <strong>0 ₽ онлайн</strong>
+          <strong>0 ₽ предоплата</strong>
           <span>Оплата при получении или переводом после подтверждения</span>
         </div>
         <div class="highlight-tile">
@@ -87,7 +86,7 @@
       </div>
     </section>
 
-    <!-- Прикольные фишки -->
+    <!--фишки -->
     <section class="section-block">
       <div class="section-head">
         <h2>Фишки ForVape</h2>
@@ -121,7 +120,7 @@
       </div>
     </section>
 
-    <!-- Интерактивный подборщик настроения -->
+    <!-- Интерактивный подборщик -->
     <section class="section-block">
       <div class="picker-box">
         <div>
@@ -147,7 +146,7 @@
     </section>
   </main>
 
-  <!-- ==================== ВКЛАДКА 2: АССОРТИМЕНТ ==================== -->
+  <!-- ==================== АССОРТИМЕНТ ==================== -->
   <main class="container page-section" id="page-catalog">
     <div class="catalog-top">
       <div>
@@ -186,7 +185,7 @@
     <section class="products-grid" id="productsGrid"></section>
   </main>
 
-  <!-- Нижний скролл-бар (бегущая строка с акциями, скидками и новостями) -->
+  <!-- Нижний скролл-бар -->
   <div class="bottom-ticker" id="bottomTicker" role="region" aria-label="Акции и новости">
     <div class="ticker-badge">🔥 АКЦИИ</div>
     <div class="ticker-viewport">
@@ -197,7 +196,7 @@
   <!-- Затемнение корзины -->
   <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
 
-  <!-- Выдвижная корзина (оставлена по текущей логике) -->
+  <!-- Выдвижная корзина -->
   <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина заказа">
     <div class="drawer-header">
       <div>
@@ -288,7 +287,7 @@
               </label>
             </div>
 
-            <!-- Сдача с... -->
+            <!-- Сдача -->
             <div class="field-group mt-10" id="cashChangeBox">
               <input
                 type="text"
@@ -299,7 +298,7 @@
 
             <!-- Подсказка для перевода -->
             <div class="info-note mt-10" id="transferNoteBox" style="display: none;">
-              Менеджер отправит реквизиты для перевода в Telegram после оформления заявки.
+              Перевод на карту при получении заказа.
             </div>
           </div>
 
@@ -334,14 +333,14 @@
 
     <!-- Парящая скруглённая кнопка отправки -->
     <button type="submit" form="orderForm" class="btn btn-primary" id="submitOrderBtn">
-      Отправить заказ в Telegram
+      Офоормить заказ
     </button>
   </aside>
 
   <!-- Модальное окно статуса заказа -->
   <div class="modal-backdrop" id="statusModal">
     <div class="modal-card">
-      <h3 id="statusModalTitle">Заявка отправлена</h3>
+      <h3 id="statusModalTitle">Заказ оформлен! С вами свяжется менеджер для подтверждения</h3>
       <p id="statusModalText"></p>
       <button type="button" class="btn btn-primary btn-block" onclick="closeStatusModal()">Отлично</button>
     </div>
