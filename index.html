@@ -3,277 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ForVape — Каталог и онлайн-заказ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Виджет CloudPayments (если выбран этот шлюз) -->
-  <script src="https://widget.cloudpayments.ru/bundles/cloudpayments.js"></script>
+  <title>ForVape — Каталог</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
   <!-- Плашка 18+ -->
   <div class="age-banner" id="ageBanner">
-    <div class="age-modal">
-      <div class="age-badge">18+</div>
-      <h2>Подтвердите возраст</h2>
-      <p>Сайт <strong>ForVape</strong> содержит информацию о никотиносодержащей продукции и предназначен исключительно для лиц старше 18 лет.</p>
+    <div class="age-banner-inner">
+      <span>18+ Только для совершеннолетних пользователей. Информация носит ознакомительный характер.</span>
       <div class="age-actions">
-        <button class="btn btn-primary" id="ageConfirmBtn">Мне есть 18 лет</button>
-        <button class="btn btn-ghost" id="ageDeclineBtn">Мне нет 18</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ageConfirmBtn">Мне есть 18</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ageDeclineBtn">Выйти</button>
       </div>
     </div>
   </div>
 
   <!-- Шапка -->
-  <header class="header">
-    <div class="container header-inner">
+  <header class="site-header">
+    <div class="header-inner">
       <a href="#" class="logo">
-        <span class="logo-icon">⚡</span>
-        <span class="logo-text">For<span>Vape</span></span>
+        <span class="logo-badge">⚡</span>
+        <span>ForVape</span>
       </a>
 
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Поиск по каталогу (POD, жидкость, вкус...)" />
-        <button id="clearSearchBtn" class="clear-search" title="Очистить">✕</button>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Поиск по каталогу (POD, жидкость, вкус...)"
+          autocomplete="off"
+        />
       </div>
 
       <div class="header-actions">
-        <button class="gateway-pill" id="openSettingsBtn" title="Настройки оплаты и Telegram">
-          <span class="dot" id="gatewayDot"></span>
-          <span id="gatewayStatusLabel">Шлюз: DEMO</span>
-        </button>
+        <div class="gateway-pill" id="tgStatusPill" title="Статус отправки в Telegram">
+          <span class="status-dot" id="tgDot"></span>
+          <span id="tgStatusLabel">TG: настройка</span>
+        </div>
 
-        <button class="cart-btn" id="openCartBtn">
-          <span>🛒 Корзина</span>
+        <button type="button" class="cart-btn" id="openCartBtn">
+          <span class="cart-icon">🛍</span>
+          <span>Корзина</span>
           <span class="cart-count" id="cartCount">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-content">
-        <div class="hero-tag">🔥 Актуальное наличие • Оплата онлайн • Чек в Telegram</div>
-        <h1>Всё для парения в одном каталоге <span>ForVape</span></h1>
-        <p>Выбирайте устройства, жидкости и расходники, применяйте промокоды (<code>FORVAPE10</code> или <code>VAPE200</code>) и оформляйте заказ за 30 секунд.</p>
-        <div class="hero-stats">
-          <div class="stat"><strong>1 000+</strong><span>позиций в сети</span></div>
-          <div class="stat"><strong>5%</strong><span>кэшбэк баллами</span></div>
-          <div class="stat"><strong>15 мин</strong><span>сборка самовывоза</span></div>
-        </div>
+  <!-- Основной контент -->
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Каталог ForVape</h1>
+        <p>Оформление заказа без предоплаты на сайте — выберите получение и способ оплаты, заказ сразу уйдёт в Telegram.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Фильтры и каталог -->
-  <main class="container main-section">
-    <div class="toolbar">
-      <div class="categories" id="categoryTabs">
-        <button class="cat-btn active" data-cat="all">Все товары</button>
-        <button class="cat-btn" data-cat="pods">POD-системы</button>
-        <button class="cat-btn" data-cat="liquids">Жидкости</button>
-        <button class="cat-btn" data-cat="disposables">Одноразки</button>
-        <button class="cat-btn" data-cat="coils">Картриджи и испарители</button>
-      </div>
+    <!-- Категории -->
+    <div class="categories" id="categoryList"></div>
 
-      <div class="sort-box">
-        <label class="checkbox-label">
-          <input type="checkbox" id="saleOnlyFilter" />
-          <span>Только акции</span>
-        </label>
-        <select id="sortSelect">
-          <option value="popular">По популярности</option>
-          <option value="price-asc">Сначала дешевле</option>
-          <option value="price-desc">Сначала дороже</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="products-grid" id="productsGrid"></div>
-    <div class="empty-state" id="emptyState" style="display:none;">
-      <h3>Ничего не найдено</h3>
-      <p>Попробуйте изменить поисковый запрос или сбросить фильтры.</p>
-      <button class="btn btn-primary" id="resetFiltersBtn">Сбросить фильтры</button>
-    </div>
+    <!-- Товары -->
+    <section class="products-grid" id="productsGrid"></section>
   </main>
 
-  <!--корзина и оформление заказа -->
-  <div class="drawer-overlay" id="cartOverlay"></div>
-  <aside class="cart-drawer" id="cartDrawer">
+  <!-- Затемнение корзины -->
+  <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+  <!-- Выдвижная корзина -->
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина заказа">
     <div class="drawer-header">
-      <h3>Ваш заказ</h3>
-      <button class="icon-close" id="closeCartBtn">✕</button>
+      <h2>Ваш заказ</h2>
+      <button type="button" class="icon-btn" onclick="closeCart()" aria-label="Закрыть">✕</button>
     </div>
 
-    <div class="drawer-body">
-      <div id="cartItemsContainer" class="cart-items"></div>
+    <div class="drawer-body" id="drawerBody">
+      <div id="cartItemsContainer"></div>
 
-      <div id="checkoutFormWrapper" style="display:none;">
-        <!-- Промокод -->
-        <div class="promo-box">
-          <input type="text" id="promoInput" placeholder="Промокод (FORVAPE10)" />
-          <button class="btn btn-secondary" id="applyPromoBtn" type="button">Применить</button>
-        </div>
-        <div class="promo-msg" id="promoMsg"></div>
-
-        <!-- Форма заказа -->
-        <form id="orderForm" class="order-form">
-          <h4>Данные получателя</h4>
-          <input type="text" id="customerName" placeholder="Ваше имя *" required />
-          <input type="tel" id="customerPhone" placeholder="+7 (999) 000-00-00 *" required />
-          <input type="text" id="customerTg" placeholder="@username в Telegram (необязательно)" />
-
-          <label class="field-label">Способ получения</label>
-          <select id="deliveryMethod">
-            <option value="pickup_center">Самовывоз — ForVape Центр (ул. Ленина, 14)</option>
-            <option value="pickup_north">Самовывоз — ForVape Север (пр-т Мира, 82)</option>
-            <option value="courier">Курьером по городу (+300 ₽)</option>
-          </select>
-          <input type="text" id="deliveryAddress" placeholder="Адрес доставки (улица, дом, кв.)" style="display:none;" />
-
-          <label class="field-label">Способ оплаты</label>
-          <div class="payment-methods">
-            <label class="pay-option">
-              <input type="radio" name="paymentType" value="online" checked />
-              <div>
-                <strong>Онлайн-оплата (Карта / СБП)</strong>
-                <small id="activeGatewayHint">Через подключённый платёжный шлюз</small>
-              </div>
-            </label>
-            <label class="pay-option">
-              <input type="radio" name="paymentType" value="cash" />
-              <div>
-                <strong>При получении</strong>
-                <small>Наличными или картой на кассе / курьеру</small>
-              </div>
-            </label>
+      <div id="checkoutFormWrapper" style="display: none;">
+        <form id="orderForm">
+          <!-- Промокод -->
+          <div class="form-section">
+            <label class="field-label" for="promoInput">Промокод</label>
+            <div class="promo-row">
+              <input type="text" id="promoInput" placeholder="FORVAPE10" />
+              <button type="button" class="btn btn-outline btn-sm" id="applyPromoBtn">Применить</button>
+            </div>
+            <div class="promo-msg" id="promoMessage"></div>
           </div>
 
-          <textarea id="orderComment" rows="2" placeholder="Комментарий к заказу..."></textarea>
+          <!-- Данные получателя -->
+          <div class="form-section">
+            <h3 class="section-title">Данные получателя</h3>
+            <div class="field-group">
+              <input type="text" id="customerName" placeholder="Ваше имя *" required />
+              <input type="tel" id="customerPhone" placeholder="+7 (999) 000-00-00 *" required />
+              <input type="text" id="customerTg" placeholder="@username в Telegram (необязательно)" />
+            </div>
+          </div>
 
+          <!-- Способ получения -->
+          <div class="form-section">
+            <h3 class="section-title">Способ получения</h3>
+            <select id="deliveryMethod">
+              <option value="pickup" selected>Самовывоз — ForVape Центр (ул. Ленина, 14)</option>
+              <option value="courier">Доставка курьером (+300 ₽)</option>
+            </select>
+
+            <div class="field-group mt-10" id="deliveryAddressBox" style="display: none;">
+              <input type="text" id="deliveryAddress" placeholder="Адрес доставки (улица, дом, подъезд/кв.) *" />
+            </div>
+          </div>
+
+          <!-- Способ оплаты -->
+          <div class="form-section">
+            <h3 class="section-title">Способ оплаты</h3>
+
+            <div class="radio-cards">
+              <label class="radio-card">
+                <input type="radio" name="paymentMethod" value="cash" checked />
+                <div class="radio-card-body">
+                  <strong>Наличными</strong>
+                  <span>Оплата наличными при получении</span>
+                </div>
+              </label>
+
+              <label class="radio-card">
+                <input type="radio" name="paymentMethod" value="transfer" />
+                <div class="radio-card-body">
+                  <strong>Перевод</strong>
+                  <span>Переводом по реквизитам / СБП после подтверждения</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Поле сдачи для наличных -->
+            <div class="field-group mt-10" id="cashChangeBox">
+              <input
+                type="text"
+                id="changeFromInput"
+                placeholder="Сдача с какой суммы? (например: 2000 или Без сдачи)"
+              />
+            </div>
+
+            <!-- Подсказка для перевода -->
+            <div class="info-note mt-10" id="transferNoteBox" style="display: none;">
+              Менеджер отправит актуальные реквизиты для перевода в Telegram после оформления заказа.
+            </div>
+          </div>
+
+          <!-- Комментарий -->
+          <div class="form-section">
+            <h3 class="section-title">Комментарий к заказу</h3>
+            <textarea id="orderComment" rows="2" placeholder="Пожелания по заказу или времени..."></textarea>
+          </div>
+
+          <!-- Итоги -->
           <div class="summary-block">
-            <div class="summary-row"><span>Товары:</span><span id="subtotalPrice">0 ₽</span></div>
-            <div class="summary-row"><span>Скидка:</span><span id="discountPrice" class="accent">0 ₽</span></div>
-            <div class="summary-row"><span>Доставка:</span><span id="deliveryPrice">0 ₽</span></div>
-            <div class="summary-row total"><span>Итого к оплате:</span><span id="totalPrice">0 ₽</span></div>
+            <div class="summary-row">
+              <span>Товары:</span>
+              <span id="subtotalPrice">0 ₽</span>
+            </div>
+            <div class="summary-row">
+              <span>Скидка:</span>
+              <span id="discountPrice" class="text-green">0 ₽</span>
+            </div>
+            <div class="summary-row">
+              <span>Доставка:</span>
+              <span id="deliveryPrice">Бесплатно</span>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Итого к оплате:</span>
+              <span id="totalPrice">0 ₽</span>
+            </div>
           </div>
         </form>
       </div>
     </div>
-    <button type="submit" class="btn btn-primary btn-block" id="submitOrderBtn" form="orderForm">
-            Оплатить и отправить заказ
-          </button>
+
+    <!-- Парящая кнопка отправки -->
+    <button type="submit" form="orderForm" class="btn btn-primary" id="submitOrderBtn">
+      Отправить заказ
+    </button>
   </aside>
 
-  <!--(Платёжки + Telegram) -->
-  <div class="modal-overlay" id="settingsModal">
+  <!-- Модальное окно статуса заказа -->
+  <div class="modal-backdrop" id="statusModal">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3>Подключение оплаты и Telegram-бота</h3>
-        <button class="icon-close" id="closeSettingsBtn">✕</button>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="tab-pay">1. Платёжный шлюз</button>
-        <button class="tab-btn" data-tab="tab-tg">2. Telegram-бот</button>
-        <button class="tab-btn" data-tab="tab-backend">3. Серверный обработчик</button>
-      </div>
-
-      <div class="tab-content active" id="tab-pay">
-        <p class="hint-text">Настройки сохраняются в браузере или прописываются напрямую в начале файла <code>app.js</code> (объект <code>FORVAPE_KEYS</code>).</p>
-
-        <label class="field-label">Активный платёжный шлюз</label>
-        <select id="cfgGateway">
-          <option value="DEMO">DEMO (тестовая оплата без списания)</option>
-          <option value="YOOKASSA">ЮKassa (перенаправление на страницу оплаты)</option>
-          <option value="CLOUDPAYMENTS">CloudPayments (встроенный виджет на сайте)</option>
-          <option value="ROBOKASSA">Robokassa (форма оплаты)</option>
-        </select>
-
-        <label class="field-label">URL серверного обработчика (для ЮKassa / Robokassa)</label>
-        <input type="url" id="cfgBackendUrl" placeholder="https://your-worker.workers.dev/create-payment" />
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label">ЮKassa Shop ID</label>
-            <input type="text" id="cfgYooShopId" placeholder="123456" />
-          </div>
-          <div>
-            <label class="field-label">CloudPayments Public ID</label>
-            <input type="text" id="cfgCpPublicId" placeholder="pk_..." />
-          </div>
-        </div>
-
-        <label class="field-label">Robokassa Merchant Login</label>
-        <input type="text" id="cfgRoboLogin" placeholder="forvape_shop" />
-      </div>
-
-      <div class="tab-content" id="tab-tg">
-        <p class="hint-text">После успешной оплаты заявка автоматически улетит в указанный чат Telegram.</p>
-        <label class="field-label">Telegram Bot Token (от @BotFather)</label>
-        <input type="text" id="cfgTgToken" placeholder="1234567890:AAH..." />
-
-        <label class="field-label">Telegram Chat ID (личный или группы)</label>
-        <input type="text" id="cfgTgChatId" placeholder="-1001234567890" />
-
-        <button type="button" class="btn btn-secondary" id="testTgBtn">Отправить тестовое сообщение в ТГ</button>
-      </div>
-
-      <div class="tab-content" id="tab-backend">
-        <p class="hint-text">Секретные ключи платёжек нельзя хранить в JS на фронтенде. Разверните этот код на бесплатном Cloudflare Worker и вставьте его URL в <code>BACKEND_PAYMENT_ENDPOINT</code>:</p>
-        <pre class="code-box">export default {
-  async fetch(request, env) {
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }});
-    }
-    const { orderId, amount, description, returnUrl } = await request.json();
-    const res = await fetch('https://api.yookassa.ru/v3/payments', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Idempotence-Key': orderId,
-        'Authorization': 'Basic ' + btoa(env.YOOKASSA_SHOP_ID + ':' + env.YOOKASSA_SECRET_KEY)
-      },
-      body: JSON.stringify({
-        amount: { value: Number(amount).toFixed(2), currency: 'RUB' },
-        capture: true,
-        confirmation: { type: 'redirect', return_url: returnUrl },
-        description
-      })
-    });
-    const data = await res.json();
-    return new Response(JSON.stringify({ confirmation_url: data.confirmation?.confirmation_url }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
-  }
-};</pre>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn btn-primary" id="saveSettingsBtn">Сохранить настройки</button>
-      </div>
+      <h3 id="statusModalTitle">Заказ оформлен</h3>
+      <p id="statusModalText"></p>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeStatusModal()">Понятно</button>
     </div>
   </div>
-
-  <!-- Модальное окно статуса заказа / демо-оплаты -->
-  <div class="modal-overlay" id="statusModal">
-    <div class="modal-card status-card" id="statusModalBody"></div>
-  </div>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>ForVape</strong> — сеть вейп-шопов. Только 18+.
-      </div>
-      <div class="footer-links">
-        <span>Никотин вызывает зависимость. Продажа несовершеннолетним запрещена.</span>
-      </div>
-    </div>
-  </footer>
 
   <script src="app.js"></script>
 </body>
