@@ -3,7 +3,7 @@ const CONFIG = {
   // или задай TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID для прямого теста
   TELEGRAM_WORKER_URL: '',
   TELEGRAM_BOT_TOKEN: '9046861603:AAHgLomii7vjIWr7Cq9pACsbTyyoCUcnAS8',
-  TELEGRAM_CHAT_ID: '1492051409',
+  TELEGRAM_CHAT_ID: '-1005895674331',
   PICKUP_LABEL: 'Самовывоз — ForVape Центр (ул. Ленина, 14)',
   COURIER_PRICE: 300,
   STORAGE_KEY: 'forvape_cart_v1',
