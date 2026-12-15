@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ForVape — Онлайн-каталог</title>
+  <title>ForVape — Главная и Ассортимент</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Плашка 18+ -->
   <div class="age-banner" id="ageBanner">
     <div class="age-banner-inner">
-      <span>18+ Строго для совершеннолетних. Каталог представлен в ознакомительных целях.</span>
+      <span>18+ Строго для совершеннолетних. Информация на сайте носит ознакомительный характер.</span>
       <div class="age-actions">
         <button type="button" class="btn btn-primary btn-sm" id="ageConfirmBtn">Мне есть 18</button>
         <button type="button" class="btn btn-ghost btn-sm" id="ageDeclineBtn">Выйти</button>
@@ -18,22 +18,22 @@
     </div>
   </div>
 
-  <!-- Шапка -->
+  <!-- Шапка с вкладками Главная / Ассортимент -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#" class="logo" onclick="resetFilters(); return false;">
+      <a href="#home" class="logo" onclick="switchPage('home'); return false;">
         <span class="logo-badge">⚡</span>
         <span>ForVape</span>
       </a>
 
-      <div class="search-box">
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Поиск по вкусу, модели, бренду или крепости..."
-          autocomplete="off"
-        />
-      </div>
+      <nav class="nav-tabs" aria-label="Разделы сайта">
+        <button type="button" class="nav-tab active" data-page="home" onclick="switchPage('home')">
+          Главная
+        </button>
+        <button type="button" class="nav-tab" data-page="catalog" onclick="switchPage('catalog')">
+          Ассортимент
+        </button>
+      </nav>
 
       <div class="header-actions">
         <div class="gateway-pill" id="tgStatusPill" title="Статус отправки заявок в Telegram">
@@ -50,28 +50,121 @@
     </div>
   </header>
 
-  <!-- Основной контент -->
-  <main class="container">
-    <!-- Промо-блок / витрина -->
-    <section class="hero-banner">
-      <div class="hero-content">
-        <span class="hero-tag">🔥 Офлайн-оформление · Без предоплаты на сайте</span>
-        <h1>Каталог ForVape</h1>
-        <p>Собирай заказ в корзину, выбирай самовывоз или доставку и способ оплаты (наличными со сдачей или переводом) — заявка сразу уйдёт в Telegram.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-box">
-          <strong id="catalogTotalCount">16</strong>
-          <span>позиций в наличии</span>
+  <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ ==================== -->
+  <main class="container page-section active" id="page-home">
+    <section class="hero-card">
+      <div class="hero-main">
+        <span class="hero-tag">🔥 Стиль SmokyBro · Офлайн-оформление без оплаты на сайте</span>
+        <h1>ForVape — твой спот с паром и вкусом</h1>
+        <p>
+          На главной — ключевые фишки, актуальные акции и быстрый вход в каталог. Собирай заказ,
+          выбирай самовывоз или доставку и способ оплаты (наличными со сдачей или переводом) —
+          заявка сразу уходит в Telegram.
+        </p>
+        <div class="hero-buttons">
+          <button type="button" class="btn btn-primary" onclick="switchPage('catalog')">
+            Перейти в ассортимент
+          </button>
+          <button type="button" class="btn btn-outline" onclick="openCart()">
+            Открыть корзину
+          </button>
         </div>
-        <div class="stat-box">
-          <strong>0 ₽</strong>
-          <span>оплата на сайте</span>
+      </div>
+
+      <div class="hero-highlights">
+        <div class="highlight-tile">
+          <strong>0 ₽ онлайн</strong>
+          <span>Оплата при получении или переводом после подтверждения</span>
+        </div>
+        <div class="highlight-tile">
+          <strong>Сдача с любой</strong>
+          <span>Укажи купюру в корзине — подготовим сдачу заранее</span>
+        </div>
+        <div class="highlight-tile">
+          <strong>Промокоды</strong>
+          <span>FORVAPE10 (-10%) и SALE200 (-200 ₽) прямо в корзине</span>
         </div>
       </div>
     </section>
 
-    <!-- Панель категорий, сортировки и быстрых фильтров -->
+    <!-- Прикольные фишки -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Фишки ForVape</h2>
+        <span>Всё просто, быстро и по делу</span>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">💨</div>
+          <h3>Подбор под настроение</h3>
+          <p>Холодок, ягоды, цитрус или классика — фильтруй по категориям, хитам и цене без лишних кликов.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Мгновенная заявка в TG</h3>
+          <p>Не нужно ждать подтверждения оплаты на сторонних страницах — заказ сразу летит менеджеру в Telegram.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Умный добор расходников</h3>
+          <p>В корзине сразу подскажем совместимые картриджи, испарители и аксессуары, чтобы не забыть мелочи.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🏷</div>
+          <h3>Честные акции и скидки</h3>
+          <p>Следи за бегущей строкой внизу экрана — там всегда свежие промокоды, комбо и новости поступления.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Интерактивный подборщик настроения -->
+    <section class="section-block">
+      <div class="picker-box">
+        <div>
+          <h3>Быстрый подбор под вайб</h3>
+          <p>Выбери настроение и сразу открой подходящую подборку в разделе «Ассортимент».</p>
+        </div>
+        <div class="vibe-pills">
+          <button type="button" class="vibe-btn" onclick="openCatalogWithFilter('Одноразки', 'лёд')">🧊 С холодком</button>
+          <button type="button" class="vibe-btn" onclick="openCatalogWithFilter('Жидкости', 'ягод')">🍓 Ягодный микс</button>
+          <button type="button" class="vibe-btn" onclick="openCatalogWithFilter('POD-системы', '')">🔋 Новые PODы</button>
+          <button type="button" class="vibe-btn" onclick="openCatalogWithFilter('Расходники', '')">🛠 Расходники</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Превью популярных позиций с переходом в полный ассортимент -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Популярное сейчас</h2>
+        <button type="button" class="link-btn" onclick="switchPage('catalog')">Весь ассортимент →</button>
+      </div>
+      <div class="products-grid" id="homeFeaturedGrid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== ВКЛАДКА 2: АССОРТИМЕНТ ==================== -->
+  <main class="container page-section" id="page-catalog">
+    <div class="catalog-top">
+      <div>
+        <h1>Ассортимент</h1>
+        <p class="muted-text">Выбирай товары по категориям, ищи по вкусу или модели и добавляй в корзину.</p>
+      </div>
+
+      <div class="search-box catalog-search">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Поиск по вкусу, модели, бренду или характеристикам..."
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
     <div class="toolbar">
       <div class="categories" id="categoryList"></div>
 
@@ -90,22 +183,21 @@
       </div>
     </div>
 
-    <!-- Сетка товаров -->
     <section class="products-grid" id="productsGrid"></section>
   </main>
 
-  <!-- Футер -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span>ForVape · Самовывоз и доставка по городу</span>
-      <button type="button" class="link-btn" onclick="clearSavedCart()">Очистить корзину</button>
+  <!-- Нижний скролл-бар (бегущая строка с акциями, скидками и новостями) -->
+  <div class="bottom-ticker" id="bottomTicker" role="region" aria-label="Акции и новости">
+    <div class="ticker-badge">🔥 АКЦИИ</div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
     </div>
-  </footer>
+  </div>
 
   <!-- Затемнение корзины -->
   <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
 
-  <!-- Выдвижная корзина -->
+  <!-- Выдвижная корзина (оставлена по текущей логике) -->
   <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина заказа">
     <div class="drawer-header">
       <div>
