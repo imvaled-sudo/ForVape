@@ -11,13 +11,6 @@ const CONFIG = {
     FORVAPE10: { type: 'percent', value: 10, label: 'Скидка 10%' },
     SALE200: { type: 'fixed', value: 200, label: 'Скидка 200 ₽' }
   },
-  TICKER_MESSAGES: [
-    { prefix: 'Промокод', text: 'FORVAPE10 даёт скидку 10% на заказ в корзине' },
-    { prefix: 'Бонус', text: 'SALE200 — скидка 200 ₽ при оформлении заказа' },
-    { prefix: 'Самовывоз', text: 'Забирай на ул. Ленина, 14 — без доплаты за доставку' },
-    { prefix: 'Оплата', text: 'Наличными (укажи нужную сдачу) или переводом после подтверждения' },
-    { prefix: 'Новинки', text: 'Свежие вкусы одноразок, жидкостей и расходников уже в разделе Ассортимент' }
-  ]
 };
 
 const PRODUCTS = [
@@ -72,18 +65,6 @@ function openCatalogWithFilter(category, searchTerm) {
   renderCategories();
   renderProducts();
   switchPage('catalog');
-}
-
-function renderTicker() {
-  const track = document.getElementById('tickerTrack');
-  if (!track) return;
-
-  const itemsHtml = CONFIG.TICKER_MESSAGES.map(m => `
-    <span class="ticker-item"><strong>${escapeHtml(m.prefix)}:</strong> ${escapeHtml(m.text)}</span>
-  `).join('');
-
-  // Дублируем контент для бесшовной бесконечной прокрутки
-  track.innerHTML = itemsHtml + itemsHtml;
 }
 
 function renderHomeFeatured() {
@@ -624,7 +605,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
 
-  renderTicker();
   renderHomeFeatured();
   loadCart();
   updateTgBadge();
