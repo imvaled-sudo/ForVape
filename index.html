@@ -115,7 +115,7 @@
         <article class="feature-card">
           <div class="feature-icon">🏷</div>
           <h3>Честные акции и скидки</h3>
-          <p>Следи за бегущей строкой внизу экрана — там всегда свежие промокоды, комбо и новости поступления.</p>
+          <p>Еженедельные акции и скидки на доставку и ассортимент.</p>
         </article>
       </div>
     </section>
@@ -185,14 +185,6 @@
     <section class="products-grid" id="productsGrid"></section>
   </main>
 
-  <!-- Нижний скролл-бар -->
-  <div class="bottom-ticker" id="bottomTicker" role="region" aria-label="Акции и новости">
-    <div class="ticker-badge">🔥 АКЦИИ</div>
-    <div class="ticker-viewport">
-      <div class="ticker-track" id="tickerTrack"></div>
-    </div>
-  </div>
-
   <!-- Затемнение корзины -->
   <div class="drawer-overlay" id="cartOverlay" onclick="closeCart()"></div>
 
@@ -211,7 +203,7 @@
 
       <div id="checkoutFormWrapper" style="display: none;">
         <form id="orderForm">
-          <!-- Быстрые рекомендации к заказу -->
+          <!--рекомендации к заказу -->
           <div class="upsell-box" id="upsellBox">
             <div class="upsell-header">
               <span>Часто берут к заказу</span>
@@ -331,13 +323,13 @@
       </div>
     </div>
 
-    <!-- Парящая скруглённая кнопка отправки -->
+    <!-- кнопка отправки -->
     <button type="submit" form="orderForm" class="btn btn-primary" id="submitOrderBtn">
       Офоормить заказ
     </button>
   </aside>
 
-  <!-- Модальное окно статуса заказа -->
+  <!--окно статуса заказа -->
   <div class="modal-backdrop" id="statusModal">
     <div class="modal-card">
       <h3 id="statusModalTitle">Заказ оформлен! С вами свяжется менеджер для подтверждения</h3>
